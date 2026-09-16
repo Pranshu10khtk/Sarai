@@ -26,7 +26,16 @@ const listingSchema = new Schema({
             min: 0,
         },
     location: String,
-    country: String
+    country: String,
+    owner: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+    reviews: [{
+        type: Schema.Types.ObjectId,
+        ref: "Review"
+    }]
 });
 
 const listing = mongoose.model("listing", listingSchema);
