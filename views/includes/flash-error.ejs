@@ -1,0 +1,6 @@
+<% if (error && error.length) { %>
+    <div class="alert alert-danger auth-flash auth-flash-error" role="alert">
+        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+        <span><%= error[0] %></span>
+    </div>
+<% } %>

@@ -9,7 +9,7 @@
         <p class="form-error" role="alert"><%= error %></p>
     <% } %>
 
-    <form method="POST" action="/listings" class="new-listing-form needs-validation" novalidate>
+    <form method="POST" action="/listings" enctype="multipart/form-data" class="new-listing-form needs-validation" novalidate>
         <div class="new-listing-field">
             <label for="title" class="form-label">Title</label>
             <input id="title" name="listing[title]" placeholder="Enter the listing title" type="text" class="form-control" required />
@@ -23,7 +23,9 @@
 
         <div class="new-listing-field">
             <label for="image" class="form-label">Image</label>
-            <input id="image" name="listing[image][url]" placeholder="Paste an image URL" type="url" class="form-control">
+            <input id="image" name="listingImage" accept="image/*" type="file" class="form-control">
+            <small>Upload an image up to 5 MB, or paste an image URL below.</small>
+            <input id="image-url" name="listing[image][url]" placeholder="Paste an image URL" type="url" class="form-control">
         </div>
 
         <div class="new-listing-row">

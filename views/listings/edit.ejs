@@ -1,7 +1,7 @@
 <% layout("/layouts/boilerplate") %>
     <h1>Edit your Listing</h1>
 
-    <form class="edit-listing-form needs-validation" method="POST" action="/listings/<%= foundListing._id %>?_method=PUT" novalidate>
+    <form class="edit-listing-form needs-validation" method="POST" action="/listings/<%= foundListing._id %>?_method=PUT" enctype="multipart/form-data" novalidate>
 
         <div class="edit-listing-field">
         <label for="title">Title</label>
@@ -27,13 +27,20 @@
         </div>
 
         <div class="edit-listing-field">
-        <label for="image">Image Link</label>
+        <label for="image-file">Replace image</label>
+        <input
+            id="image-file"
+            name="listingImage"
+            accept="image/*"
+            type="file"
+        >
+        <small>Upload an image up to 5 MB, or keep the current image URL.</small>
         <input
             id="image"
-            name="listing[image]"
-            value="<%= foundListing.image %>"
+            name="listing[image][url]"
+            value="<%= foundListing.image?.url || '' %>"
             placeholder="Enter image URL/link"
-            type="text"
+            type="url"
         >
         </div>
 
