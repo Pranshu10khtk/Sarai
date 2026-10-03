@@ -22,9 +22,9 @@
         </div>
 
         <div class="new-listing-field">
-            <label for="image" class="form-label">Image</label>
-            <input id="image" name="listingImage" accept="image/*" type="file" class="form-control">
-            <small>Upload an image up to 5 MB, or paste an image URL below.</small>
+            <label for="listing-images" class="form-label">Photos</label>
+            <input id="listing-images" name="listingImages" accept=".jpg,.jpeg,.png,image/jpeg,image/png" type="file" class="form-control" multiple>
+            <small>Select up to 10 JPG or PNG photos, up to 10 MB each, or paste one image URL below.</small>
             <input id="image-url" name="listing[image][url]" placeholder="Paste an image URL" type="url" class="form-control">
         </div>
 
@@ -47,6 +47,30 @@
                 <div class="invalid-feedback">Please enter a country.</div>
             </div>
         </div>
+
+        <div class="new-listing-row listing-tax-meta-row">
+            <div class="new-listing-field">
+                <label for="listing-category" class="form-label">Stay type</label>
+                <select id="listing-category" name="listing[category]" class="form-select" required>
+                    <% listingCategories.forEach((category) => { %>
+                        <option value="<%= category %>"><%= category %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="new-listing-field">
+                <label for="listing-tax-rate" class="form-label">Tax rate (%)</label>
+                <input id="listing-tax-rate" name="listing[taxRate]" type="number" min="0" max="100" step="0.01" value="0" class="form-control">
+                <small>Used when guests choose to include applicable tax.</small>
+            </div>
+        </div>
+
+        <label class="listing-tax-field" for="listing-tax-applicable">
+            <input id="listing-tax-applicable" name="listing[taxApplicable]" type="checkbox" value="true">
+            <span>
+                <strong>Tax applies to this stay</strong>
+                <small>Tax status is shown when guests browse listings.</small>
+            </span>
+        </label>
 
         <button type="submit" class="add-listing-btn">Add</button>
     </form>

@@ -1,13 +1,75 @@
 const ExpressError = require("../utils/ExpressError.js");
 const Listing = require("../models/Listing.js");
+const User = require("../models/user.js");
+const { LISTING_CATEGORIES } = require("../utils/listingOptions.js");
+const { normalizeTaxApplicable } = require("../utils/bookingUtils.js");
+const defaultImageUrl = "https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b";
+
+const getImageData = (file) => {
+    if (!file) return null;
+
+    if (file.path && file.path.startsWith("http")) {
+        return {
+            filename: file.filename || file.originalname || "listingimage",
+            url: file.path
+        };
+    }
+
+    if (file.filename) {
+        return {
+            filename: file.filename,
+            url: `/uploads/${file.filename}`
+        };
+    }
+
+    return null;
+};
+
+const getUploadedImages = (files = {}) => [
+    ...(files.listingImages || []),
+    ...(files.listingImage || [])
+].map(getImageData).filter(Boolean);
+
+const getExistingImages = (listing) => {
+    if (listing.images?.length) return listing.images;
+    if (listing.image?.url && listing.image.url !== defaultImageUrl) return [listing.image];
+    return [];
+};
 
 const index = async (req, res) => {
-    const allListing = await Listing.find({}).lean();
-    res.render("listings/index.ejs", { allListing });
+    const searchQuery = typeof req.query.q === "string" ? req.query.q.trim() : "";
+    const allListing = await Listing.find({})
+        .populate("reviews")
+        .lean();
+    
+    // Get user's wishlist for favorite button states
+    let userWishlist = [];
+    if (req.user) {
+        const user = await User.findById(req.user._id).select('wishlist');
+        userWishlist = user.wishlist?.map(id => id.toString()) || [];
+    }
+    
+    res.render("listings/index.ejs", { allListing, listingCategories: LISTING_CATEGORIES, userWishlist, searchQuery });
+};
+
+const home = async (req, res) => {
+    const allListing = await Listing.find({})
+        .populate("reviews")
+        .sort({ _id: -1 })
+        .lean();
+    
+    // Get user's wishlist for favorite button states
+    let userWishlist = [];
+    if (req.user) {
+        const user = await User.findById(req.user._id).select('wishlist');
+        userWishlist = user.wishlist?.map(id => id.toString()) || [];
+    }
+    
+    res.render("home.ejs", { allListing, listingCategories: LISTING_CATEGORIES, userWishlist });
 };
 
 const newForm = (req, res) => {
-    res.render("listings/new.ejs");
+    res.render("listings/new.ejs", { listingCategories: LISTING_CATEGORIES });
 };
 
 const show = async (req, res) => {
@@ -26,17 +88,24 @@ const show = async (req, res) => {
         ? foundListing.owner._id.equals(req.user._id)
         : false;
 
-    res.render("listings/show", { foundListing, isOwner });
+    // Get user's wishlist for the save button state
+    let userWishlist = [];
+    if (req.user) {
+        const user = await User.findById(req.user._id).select('wishlist');
+        userWishlist = user.wishlist?.map(id => id.toString()) || [];
+    }
+
+    res.render("listings/show", { foundListing, isOwner, userWishlist });
 };
 
 const create = async (req, res) => {
     const listingData = { ...(req.body.listing || {}) };
+    listingData.taxApplicable = normalizeTaxApplicable(listingData.taxApplicable);
 
-    if (req.file) {
-        listingData.image = {
-            filename: req.file.filename,
-            url: `/uploads/${req.file.filename}`
-        };
+    const uploadedImages = getUploadedImages(req.files);
+    if (uploadedImages.length) {
+        listingData.images = uploadedImages;
+        listingData.image = uploadedImages[0];
     }
 
     if (!listingData.image?.url?.trim()) {
@@ -53,17 +122,21 @@ const create = async (req, res) => {
 };
 
 const edit = (req, res) => {
-    res.render("listings/edit", { foundListing: req.listing });
+    res.render("listings/edit", { foundListing: req.listing, listingCategories: LISTING_CATEGORIES });
 };
 
 const update = async (req, res) => {
     const listingData = { ...(req.body.listing || {}) };
+    listingData.taxApplicable = normalizeTaxApplicable(listingData.taxApplicable);
 
-    if (req.file) {
-        listingData.image = {
-            filename: req.file.filename,
-            url: `/uploads/${req.file.filename}`
-        };
+    const uploadedImages = getUploadedImages(req.files);
+    if (uploadedImages.length) {
+        listingData.images = [...getExistingImages(req.listing), ...uploadedImages];
+        listingData.image = listingData.images[0];
+    }
+
+    if (listingData.image && !listingData.image.url?.trim()) {
+        delete listingData.image;
     }
 
     await Listing.findByIdAndUpdate(req.listing._id, listingData, { runValidators: true });
@@ -77,6 +150,7 @@ const remove = async (req, res) => {
 };
 
 module.exports = {
+    home,
     index,
     newForm,
     show,

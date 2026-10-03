@@ -2,6 +2,7 @@ const Joi = require("joi");
 const ExpressError = require("./utils/ExpressError.js");
 const Listing = require("./models/Listing.js");
 const Review = require("./models/review.js");
+const { LISTING_CATEGORIES } = require("./utils/listingOptions.js");
 
 const isLoggedIn = (req, res, next) => {
     if (req.isAuthenticated()) {
@@ -48,6 +49,9 @@ const isReviewAuthor = async (req, res, next) => {
 const listingSchema = Joi.object({
     title: Joi.string().trim().required(),
     description: Joi.string().allow(""),
+    taxApplicable: Joi.boolean().default(false),
+    taxRate: Joi.number().min(0).max(100).default(0),
+    category: Joi.string().valid(...LISTING_CATEGORIES).default("Other"),
     image: Joi.object({
         filename: Joi.string().allow(""),
         url: Joi.string().uri({ allowRelative: true }).allow("")
@@ -60,6 +64,12 @@ const listingSchema = Joi.object({
 const reviewSchema = Joi.object({
     rating: Joi.number().integer().min(1).max(5).required(),
     comment: Joi.string().trim().required()
+}).required();
+
+const bookingSchema = Joi.object({
+    checkIn: Joi.date().required(),
+    checkOut: Joi.date().greater(Joi.ref("checkIn")).required(),
+    guests: Joi.number().integer().min(1).max(16).required()
 }).required();
 
 const validateListing = (req, res, next) => {
@@ -98,9 +108,25 @@ const validateReview = (req, res, next) => {
     next();
 };
 
+const validateBooking = (req, res, next) => {
+    const { error, value } = bookingSchema.validate(req.body?.booking, {
+        abortEarly: false,
+        convert: true
+    });
+
+    if (error) {
+        const message = error.details.map((detail) => detail.message).join(", ");
+        return next(new ExpressError(400, message));
+    }
+
+    req.body.booking = value;
+    next();
+};
+
 module.exports = {
     validateListing,
     validateReview,
+    validateBooking,
     isLoggedIn,
     isOwner,
     isReviewAuthor

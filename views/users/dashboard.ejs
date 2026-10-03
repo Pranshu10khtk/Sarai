@@ -1,0 +1,252 @@
+<% layout("layouts/boilerplate") %>
+
+<main class="dashboard-page">
+  <div class="dashboard-header">
+    <div class="dashboard-welcome">
+      <h1>Welcome back, <%= user.username %></h1>
+      <p class="dashboard-greeting">Good <%= new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening' %>! Here's what's happening with your trips.</p>
+    </div>
+    <div class="dashboard-stats">
+      <div class="stat-card">
+        <span class="stat-value"><%= upcomingBookings.length + pastBookings.length %></span>
+        <span class="stat-label">Total Trips</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value"><%= upcomingBookings.length %></span>
+        <span class="stat-label">Upcoming</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value"><%= wishlistCount %></span>
+        <span class="stat-label">Saved Stays</span>
+      </div>
+      <% if (isHost) { %>
+      <div class="stat-card">
+        <span class="stat-value"><%= userListings.length %></span>
+        <span class="stat-label">Your Listings</span>
+      </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- Upcoming Bookings -->
+    <section class="dashboard-section">
+      <div class="section-header">
+        <h2><i class="fa-solid fa-calendar-check"></i> Upcoming Trips</h2>
+        <% if (upcomingBookings.length > 0) { %>
+          <a href="/user/bookings" class="view-all">View all</a>
+        <% } %>
+      </div>
+      
+      <% if (upcomingBookings.length === 0) { %>
+        <div class="dashboard-empty">
+          <i class="fa-regular fa-calendar"></i>
+          <p>No upcoming trips</p>
+          <a href="/listings" class="btn btn-primary btn-sm">Plan a Trip</a>
+        </div>
+      <% } else { %>
+        <div class="booking-list">
+          <% upcomingBookings.forEach((booking) => { %>
+            <article class="booking-card dashboard-card">
+              <% if (booking.listing) { %>
+                <div class="booking-card-image">
+                  <img src="<%= booking.listing.images?.[0]?.url || booking.listing.image?.url || '' %>" alt="<%= booking.listing.title %>" loading="lazy">
+                </div>
+                <div class="booking-card-info">
+                  <h3><a href="/listings/<%= booking.listing._id %>"><%= booking.listing.title %></a></h3>
+                  <p class="booking-location"><i class="fa-solid fa-location-dot"></i> <%= booking.listing.location %>, <%= booking.listing.country %></p>
+                  <dl class="booking-details">
+                    <div><dt>Check-in</dt><dd><%= new Date(booking.checkIn).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %></dd></div>
+                    <div><dt>Check-out</dt><dd><%= new Date(booking.checkOut).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %></dd></div>
+                    <div><dt>Guests</dt><dd><%= booking.guests %></dd></div>
+                    <div><dt>Total</dt><dd>&#8377; <%= booking.totalPrice.toLocaleString("en-IN") %></dd></div>
+                  </dl>
+                </div>
+                <div class="booking-card-actions">
+                  <a href="/listings/<%= booking.listing._id %>" class="btn btn-outline-primary btn-sm">View Details</a>
+                  <form method="POST" action="/listings/<%= booking.listing._id %>/bookings/<%= booking._id %>?_method=DELETE" class="booking-cancel-form">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                  </form>
+                </div>
+              <% } %>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- Wishlist Preview -->
+    <section class="dashboard-section">
+      <div class="section-header">
+        <h2><i class="fa-regular fa-heart"></i> Saved Stays</h2>
+        <% if (wishlistCount > 0) { %>
+          <a href="/wishlist" class="view-all">View all</a>
+        <% } %>
+      </div>
+      
+      <% if (wishlistCount === 0) { %>
+        <div class="dashboard-empty">
+          <i class="fa-regular fa-heart"></i>
+          <p>Nothing saved yet</p>
+          <a href="/listings" class="btn btn-primary btn-sm">Explore Listings</a>
+        </div>
+      <% } else { %>
+        <div class="wishlist-preview">
+          <% wishlist.slice(0, 3).forEach((listing) => { %>
+            <article class="stay-card wishlist-card" data-listing-id="<%= listing._id %>">
+              <div class="stay-image-wrapper">
+                <img src="<%= listing.images?.[0]?.url || listing.image?.url || '' %>" alt="<%= listing.title %>" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="stay-image-placeholder" style="display: none;" aria-hidden="true"><i class="fa-regular fa-image"></i></div>
+                <button class="favorite-btn is-active" type="button" aria-label="Remove <%= listing.title %> from wishlist" aria-pressed="true" data-fav-btn data-listing-id="<%= listing._id %>">
+                  <i class="fa-solid fa-heart"></i>
+                </button>
+              </div>
+              <div class="stay-content">
+                <h4><%= listing.title %></h4>
+                <p class="stay-location"><i class="fa-solid fa-location-dot"></i> <%= [listing.location, listing.country].filter(Boolean).join(', ') %></p>
+                <div class="stay-price"><strong>&#8377;<%= listing.price?.toLocaleString("en-IN") || "Price unavailable" %></strong> <span>night</span></div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+  </div>
+
+  <!-- Host Section -->
+  <% if (isHost) { %>
+    <section class="dashboard-section host-section" id="host-dashboard">
+      <div class="section-header">
+        <h2><i class="fa-solid fa-house-chimney"></i> Your Listings</h2>
+        <a href="/listings/new" class="btn btn-primary">Add New Listing</a>
+      </div>
+      <div class="listings-preview">
+        <% userListings.forEach((listing) => { %>
+          <article class="stay-card" data-listing-id="<%= listing._id %>">
+            <div class="stay-image-wrapper">
+              <img src="<%= listing.images?.[0]?.url || listing.image?.url || '' %>" alt="<%= listing.title %>" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+              <div class="stay-image-placeholder" style="display: none;" aria-hidden="true"><i class="fa-regular fa-image"></i></div>
+            </div>
+            <div class="stay-content">
+              <h4><%= listing.title %></h4>
+              <p class="stay-location"><i class="fa-solid fa-location-dot"></i> <%= [listing.location, listing.country].filter(Boolean).join(', ') %></p>
+              <div class="stay-price"><strong>&#8377;<%= listing.price?.toLocaleString("en-IN") %></strong> <span>night</span></div>
+            </div>
+            <div class="listing-card-actions">
+              <a href="/listings/<%= listing._id %>/edit" class="btn btn-outline-primary btn-sm">Edit</a>
+              <a href="/listings/<%= listing._id %>" class="btn btn-primary btn-sm">View</a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+  <% } else { %>
+    <section class="dashboard-section become-host" id="host-dashboard">
+      <div class="host-promo">
+        <i class="fa-solid fa-house-chimney"></i>
+        <h3>Want to become a Host?</h3>
+        <p>List your space on Sarai and start earning. It's free to list and you're in control.</p>
+        <a href="/listings/new" class="btn btn-primary">Become a Host</a>
+      </div>
+    </section>
+  <% } %>
+</main>
+
+<script src="/js/listing-filters.js"></script>
+<script>
+  // Wishlist toggle from dashboard
+  document.querySelectorAll('[data-fav-btn]').forEach((btn) => {
+    btn.addEventListener('click', async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const listingId = btn.dataset.listingId;
+      if (!listingId) return;
+
+      const isPressed = btn.getAttribute('aria-pressed') === 'true';
+      
+      try {
+        const response = await fetch('/wishlist/favorite', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: new URLSearchParams({ listingId })
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          btn.setAttribute('aria-pressed', String(data.inWishlist));
+          const icon = btn.querySelector('i');
+          if (icon) {
+            icon.className = data.inWishlist ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+          }
+          
+          if (!data.inWishlist) {
+            const card = btn.closest('.stay-card, .wishlist-card');
+            if (card) card.remove();
+            
+            // Update wishlist count
+            const countEl = document.querySelector('.stat-card:nth-child(3) .stat-value');
+            if (countEl) {
+              countEl.textContent = parseInt(countEl.textContent) - 1;
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Wishlist toggle failed:', err);
+      }
+    });
+  });
+</script>
+
+<style>
+.dashboard-page { padding: 2rem 0; }
+.dashboard-header { margin-bottom: 2rem; }
+.dashboard-welcome h1 { margin: 0 0 0.5rem; font-size: 1.75rem; }
+.dashboard-greeting { color: #666; margin: 0; }
+.dashboard-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; text-align: center; }
+.stat-value { display: block; font-size: 2rem; font-weight: 700; color: #193e3a; }
+.stat-label { font-size: 0.875rem; color: #666; }
+.dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+.dashboard-section { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.section-header h2 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+.section-header h2 i { color: #193e3a; }
+.view-all { color: #193e3a; font-weight: 500; text-decoration: none; font-size: 0.875rem; }
+.view-all:hover { text-decoration: underline; }
+.dashboard-empty { text-align: center; padding: 2rem; color: #666; }
+.dashboard-empty i { font-size: 2rem; margin-bottom: 0.5rem; display: block; color: #ccc; }
+.booking-list { display: flex; flex-direction: column; gap: 1rem; }
+.booking-card { display: grid; grid-template-columns: 120px 1fr auto; gap: 1rem; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 8px; align-items: start; }
+.booking-card-image img { width: 100%; height: 100%; min-height: 80px; object-fit: cover; border-radius: 8px; }
+.booking-card-info h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+.booking-card-info h3 a { color: #193e3a; text-decoration: none; }
+.booking-card-info h3 a:hover { text-decoration: underline; }
+.booking-location { margin: 0 0 0.75rem; font-size: 0.875rem; color: #666; }
+.booking-details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; font-size: 0.875rem; }
+.booking-details dt { color: #666; font-weight: 500; }
+.booking-details dd { margin: 0; font-weight: 600; }
+.booking-card-actions { display: flex; flex-direction: column; gap: 0.5rem; }
+.wishlist-preview { display: flex; flex-direction: column; gap: 1rem; }
+.wishlist-card { display: grid; grid-template-columns: 100px 1fr; gap: 1rem; }
+.wishlist-card .stay-content { display: flex; flex-direction: column; justify-content: center; }
+.wishlist-card h4 { margin: 0 0 0.25rem; font-size: 0.9375rem; }
+.stay-location { margin: 0 0 0.5rem; font-size: 0.8125rem; color: #666; }
+.host-section { grid-column: 1 / -1; }
+.listings-preview { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.listing-card-actions { display: flex; gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0; }
+.become-host { grid-column: 1 / -1; }
+.host-promo { background: #f0f7f6; border: 1px solid #d1e5e2; border-radius: 12px; padding: 2rem; text-align: center; }
+.host-promo i { font-size: 3rem; color: #193e3a; margin-bottom: 1rem; display: block; }
+.host-promo h3 { margin: 0 0 0.5rem; color: #193e3a; }
+.host-promo p { color: #666; margin: 0 0 1.5rem; }
+@media (max-width: 900px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .booking-card { grid-template-columns: 1fr; }
+  .booking-card-image { max-width: 150px; }
+}
+</style>

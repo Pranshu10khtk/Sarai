@@ -1,28 +1,185 @@
 <% layout("layouts/boilerplate") %>
 
-<h3>All Listings</h3>
+<%
+  const categoryOptions = [
+    { value: "", label: "All", icon: "fa-solid fa-globe" },
+    { value: "Hotel", label: "Hotels", icon: "fa-solid fa-hotel" },
+    { value: "House", label: "Houses", icon: "fa-solid fa-house" },
+    { value: "Apartment", label: "Apartments", icon: "fa-solid fa-building" },
+    { value: "Cabin", label: "Cabins", icon: "fa-solid fa-tree" },
+    { value: "Guesthouse", label: "Guesthouses", icon: "fa-solid fa-bed" },
+    { value: "Other", label: "Other", icon: "fa-solid fa-ellipsis" }
+  ];
+%>
 
-<!-- %><a href="/listings/new">-->
-    <!--<button type="button">Create New Listing</button>-->
-<!--</a> -->
+<main
+    class="listings-index-page"
+    data-listings="<%= JSON.stringify(allListing.map((listing) => ({
+        id: listing._id.toString(),
+        title: listing.title || "Untitled stay",
+        description: listing.description || "",
+        location: listing.location || "",
+        country: listing.country || "",
+        price: listing.price,
+        taxApplicable: Boolean(listing.taxApplicable),
+        taxRate: listing.taxRate || 0,
+        category: listing.category || "Other",
+        url: `/listings/${listing._id}`
+    }))) %>"
+>
+    <!-- Category Navigation -->
+    <nav class="home-category-nav" aria-label="Browse by category">
+        <div class="home-category-scroll" data-category-scroll>
+            <% categoryOptions.forEach((cat) => { %>
+                <button
+                    class="home-category-btn <%= cat.value === '' ? 'is-active' : '' %>"
+                    type="button"
+                    data-category-filter="<%= cat.value %>"
+                    aria-pressed="<%= cat.value === '' ? 'true' : 'false' %>"
+                >
+                    <i class="<%= cat.icon %>" aria-hidden="true"></i>
+                    <span><%= cat.label %></span>
+                </button>
+            <% }) %>
+        </div>
+    </nav>
 
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-1 g-4">
- <% for(let listing of allListing) { %>
-<div class="col">
-<a href="/listings/<%= listing._id %>" class="listing-link">
-<div class="card h-100 listing-card">
-    <img src="<%= listing.image?.url || 'https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?auto=format&fit=crop&w=800&q=60' %>" class="card-img-top" alt="<%= listing.title %>" loading="lazy" decoding="async" width="800" height="480">
-  <div class="card-body">
-        <b class="card-title"><%= listing.title %></b>
-        <p class="card-text">&#8377; <%= listing.price != null ? listing.price.toLocaleString("en-IN") : "Price unavailable" %> / night</p>
-  </div>
-</div>
-</a>
-</div>
- <% } %>
-</div>
+    <!-- Filter Bar -->
+    <section class="home-filter-bar" aria-label="Filter stays">
+        <form class="home-search" role="search" data-search-form autocomplete="off">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <label class="visually-hidden" for="listings-search-input">Search stays by name, description, or location</label>
+            <input
+                id="listings-search-input"
+                type="search"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="listings-search-suggestions"
+                placeholder="Search stays by name or location"
+                autocomplete="off"
+                value="<%= searchQuery %>"
+            >
+            <button class="home-search-submit" type="submit" aria-label="Search stays">
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+            <ul class="home-search-suggestions" id="listings-search-suggestions" role="listbox" aria-label="Stay suggestions" hidden></ul>
+        </form>
 
+        <div class="home-filter-toolbar">
+            <details class="home-filter-details">
+                <summary><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Filters</span></summary>
+                <div class="home-filter-controls">
+                    <label class="home-category-filter" for="listings-category">
+                        <span>Stay type</span>
+                        <select id="listings-category">
+                            <option value="">All types</option>
+                            <% listingCategories.forEach((category) => { %>
+                                <option value="<%= category %>"><%= category %></option>
+                            <% }) %>
+                        </select>
+                    </label>
+                    <fieldset class="home-price-filter">
+                        <legend>Nightly price (&#8377;)</legend>
+                        <label for="listings-price-min"><span>Min</span><input id="listings-price-min" type="number" min="0" inputmode="numeric"></label>
+                        <label for="listings-price-max"><span>Max</span><input id="listings-price-max" type="number" min="0" inputmode="numeric"></label>
+                    </fieldset>
+                    <div class="home-tax-filter-wrap">
+                        <label class="home-tax-filter" for="listings-include-tax">
+                            <input id="listings-include-tax" type="checkbox" role="switch" aria-checked="false" aria-describedby="listings-tax-help">
+                            <span class="home-tax-switch" aria-hidden="true"><span></span></span>
+                            <span data-tax-toggle-label>Tax excluded</span>
+                        </label>
+                        <small id="listings-tax-help">Include each stay's tax rate when applicable.</small>
+                    </div>
+                </div>
+            </details>
+            <button class="home-clear-filters" type="button" data-clear-filters disabled>
+                <i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i>
+                <span>Clear all</span>
+            </button>
+            <p class="home-result-count" role="status" aria-live="polite">
+                <strong data-listing-count><%= allListing.length %></strong>
+                <span data-listing-count-label><%= allListing.length === 1 ? "stay" : "stays" %></span>
+            </p>
+        </div>
+    </section>
 
+    <!-- Listings Grid -->
+    <section class="popular-stays-section">
+        <div class="popular-stays-header">
+            <div>
+                <h2>All Stays</h2>
+                <p>Explore all available stays</p>
+            </div>
+        </div>
+        <div class="popular-stays-grid" data-listing-list>
+            <% allListing.forEach((listing) => { %>
+                <a href="/listings/<%= listing._id %>" class="stay-card-link" aria-label="View <%= listing.title %>">
+                    <article
+                        class="stay-card"
+                        data-listing-card
+                        data-listing-id="<%= listing._id %>"
+                        data-search="<%= [listing.title, listing.description, listing.location, listing.country].filter(Boolean).join(' ') %>"
+                        data-price="<%= listing.price ?? '' %>"
+                        data-tax-rate="<%= listing.taxRate || 0 %>"
+                        data-tax-applicable="<%= Boolean(listing.taxApplicable) %>"
+                        data-category="<%= listing.category || 'Other' %>"
+                    >
+                        <div class="stay-image-wrapper">
+                            <img
+                                src="<%= listing.images?.[0]?.url || listing.image?.url || '' %>"
+                                alt="<%= listing.title %>"
+                                loading="lazy"
+                                decoding="async"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            >
+                            <div class="stay-image-placeholder" style="display: none;" aria-hidden="true">
+                                <i class="fa-regular fa-image"></i>
+                            </div>
+                            <button
+                                class="favorite-btn"
+                                type="button"
+                                aria-label="Save <%= listing.title %> to wishlist"
+                                aria-pressed="<%= userWishlist?.includes(listing._id.toString()) ? 'true' : 'false' %>"
+                                data-fav-btn
+                                data-listing-id="<%= listing._id %>"
+                            >
+                                <i class="fa-<%= userWishlist?.includes(listing._id.toString()) ? 'solid' : 'regular' %> fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="stay-content">
+                            <h3><%= listing.title %></h3>
+                            <div class="stay-meta">
+                                <span>
+                                    <i class="fa-solid fa-location-dot"></i>
+                                    <%= [listing.location, listing.country].filter(Boolean).join(', ') || "Location not provided" %>
+                                </span>
+                                <span class="rating">
+                                    <i class="fa-solid fa-star"></i>
+                                    <%= (listing.reviews && listing.reviews.length > 0)
+                                        ? (listing.reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / listing.reviews.length).toFixed(1) + ' (' + listing.reviews.length + ')'
+                                        : 'New' %>
+                                </span>
+                            </div>
+                            <div class="stay-price">
+                                <strong>&#8377;<%= listing.price != null ? listing.price.toLocaleString("en-IN") : "Price unavailable" %></strong>
+                                <% if (listing.price != null) { %><span>night</span><% } %>
+                            </div>
+                        </div>
+                    </article>
+                </a>
+            <% }) %>
+        </div>
+        <div class="home-empty-state" data-empty-state role="status" hidden>
+            <i class="fa-regular fa-face-frown" aria-hidden="true"></i>
+            <p>No stays match these filters.</p>
+            <button class="home-empty-clear-btn" type="button" data-empty-clear>
+                <span>Clear all</span>
+            </button>
+        </div>
+    </section>
+</main>
 
-
-
+<script src="/js/listing-filters.js"></script>

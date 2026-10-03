@@ -1,39 +1,139 @@
-<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="/"><i class="fa-regular fa-compass"></i></a>
-    <button class="navbar-toggler"
-     type="button"
-      data-bs-toggle="collapse"
-       data-bs-target="#navbarNav" 
-      >
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link active" href="/">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/listings">All Listings</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/listings/new">Add new listing</a>
-        </li>
-      </ul>
-      <div class="ms-auto navbar-actions">
-        <% if (sessionUser) { %>
-          <span class="navbar-user">
-            <i class="fa-regular fa-circle-user" aria-hidden="true"></i>
-            <span>Hello, <%= sessionUser.username %></span>
-          </span>
-          <form method="POST" action="/user/logout" class="navbar-logout-form">
-            <button type="submit" class="nav-link nav-logout-button">Log out</button>
-          </form>
-        <% } else { %>
-          <a class="nav-link nav-login-link" href="/user/login">Log in</a>
-          <a class="nav-link nav-signup-link" href="/user/signup">Join Sarai <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-        <% } %>
+<nav class="sarai-navbar" aria-label="Main navigation">
+  <div class="sarai-navbar-inner">
+    <!-- Left: Brand + Primary Nav -->
+    <div class="sarai-navbar-left">
+      <a class="sarai-navbar-brand" href="/" aria-label="Sarai home">
+        <span class="sarai-navbar-brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3.5 21L11.5 8L16.5 16L19.5 11.5L24.5 21H3.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M11.5 8L14 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20.5" cy="7" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="sarai-navbar-brand-text">SARAI</span>
+      </a>
+      <div class="sarai-navbar-nav">
+        <a class="sarai-navbar-link <%= typeof activeNav !== 'undefined' && activeNav === 'home' ? 'is-active' : '' %>"
+          href="/">Home</a>
+        <a class="sarai-navbar-link <%= typeof activeNav !== 'undefined' && activeNav === 'listings' ? 'is-active' : '' %>"
+          href="/listings">Explore</a>
       </div>
+    </div>
+
+    <!-- Right: Auth + Host -->
+    <div class="sarai-navbar-right">
+      <% if (typeof sessionUser !=='undefined' && sessionUser) { %>
+        <a class="sarai-navbar-host-link" href="/listings/new">
+          <i class="fa-solid fa-house-chimney" aria-hidden="true"></i>
+          <span>Become a Host</span>
+        </a>
+        <div class="sarai-navbar-profile" data-profile-menu>
+          <button class="sarai-navbar-profile-btn" type="button" aria-haspopup="true" aria-expanded="false"
+            data-profile-toggle>
+            <i class="fa-solid fa-bars sarai-navbar-profile-bars" aria-hidden="true"></i>
+            <span class="sarai-navbar-profile-avatar" aria-hidden="true">
+              <i class="fa-regular fa-circle-user"></i>
+            </span>
+          </button>
+          <div class="sarai-navbar-dropdown" data-profile-dropdown role="menu" hidden>
+            <div class="sarai-navbar-dropdown-header">
+              <strong>
+                <%= sessionUser.username %>
+              </strong>
+              <span>
+                <%= sessionUser.email %>
+              </span>
+            </div>
+            <a class="sarai-navbar-dropdown-link" href="/user/dashboard" role="menuitem">
+              <i class="fa-solid fa-gauge" aria-hidden="true"></i>
+              <span>My Dashboard</span>
+            </a>
+            <a class="sarai-navbar-dropdown-link" href="/user/bookings" role="menuitem">
+              <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+              <span>My Bookings</span>
+            </a>
+            <a class="sarai-navbar-dropdown-link" href="/wishlist" role="menuitem">
+              <i class="fa-regular fa-heart" aria-hidden="true"></i>
+              <span>Wishlist</span>
+            </a>
+            <a class="sarai-navbar-dropdown-link" href="/user/dashboard#host-dashboard" role="menuitem">
+              <i class="fa-solid fa-house-chimney" aria-hidden="true"></i>
+              <span>Host Dashboard</span>
+            </a>
+            <form method="POST" action="/user/logout" class="sarai-navbar-dropdown-form">
+              <button type="submit" class="sarai-navbar-dropdown-link sarai-navbar-dropdown-logout" role="menuitem">
+                <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                <span>Log out</span>
+              </button>
+            </form>
+          </div>
+        </div>
+        <% } else { %>
+          <a class="sarai-navbar-host-link" href="/listings/new">
+            <i class="fa-solid fa-house-chimney" aria-hidden="true"></i>
+            <span>Become a Host</span>
+          </a>
+          <a class="sarai-navbar-login-link" href="/user/login">Log in</a>
+          <a class="sarai-navbar-join-link" href="/user/signup">Join Sarai</a>
+          <% } %>
+
+            <!-- Mobile hamburger -->
+            <button class="sarai-navbar-mobile-toggle" type="button" aria-label="Open menu" aria-expanded="false"
+              data-mobile-toggle>
+              <% if (typeof sessionUser !=='undefined' && sessionUser) { %>
+                <span class="sarai-navbar-profile-avatar" aria-hidden="true">
+                  <i class="fa-regular fa-circle-user"></i>
+                </span>
+                <% } %>
+                  <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
     </div>
   </div>
 </nav>
+
+<!-- Mobile menu overlay -->
+<div class="sarai-mobile-menu" data-mobile-menu hidden>
+  <div class="sarai-mobile-menu-backdrop" data-mobile-backdrop></div>
+  <nav class="sarai-mobile-menu-panel" aria-label="Mobile navigation">
+    <div class="sarai-mobile-menu-header">
+      <button class="sarai-mobile-menu-close" type="button" aria-label="Close menu" data-mobile-close>
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="sarai-mobile-menu-links">
+      <a class="sarai-mobile-menu-link" href="/">
+        <i class="fa-solid fa-house" aria-hidden="true"></i>
+        <span>Home</span>
+      </a>
+      <a class="sarai-mobile-menu-link" href="/listings">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <span>Explore stays</span>
+      </a>
+      <a class="sarai-mobile-menu-link" href="/listings/new">
+        <i class="fa-solid fa-house-chimney" aria-hidden="true"></i>
+        <span>Become a Host</span>
+      </a>
+      <% if (typeof sessionUser !=='undefined' && sessionUser) { %>
+        <a class="sarai-mobile-menu-link" href="/user/bookings">
+          <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+          <span>My Bookings</span>
+        </a>
+        <form method="POST" action="/user/logout" class="sarai-mobile-menu-form">
+          <button type="submit" class="sarai-mobile-menu-link sarai-mobile-menu-logout">
+            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+            <span>Log out</span>
+          </button>
+        </form>
+        <% } else { %>
+          <a class="sarai-mobile-menu-link" href="/user/login">
+            <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
+            <span>Log in</span>
+          </a>
+          <a class="sarai-mobile-menu-link sarai-mobile-menu-join" href="/user/signup">
+            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+            <span>Join Sarai</span>
+          </a>
+          <% } %>
+    </div>
+  </nav>
+</div>

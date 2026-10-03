@@ -1,0 +1,37 @@
+<% layout("layouts/boilerplate") %>
+
+<main class="bookings-page">
+  <h1>My Bookings</h1>
+
+  <% if (bookings.length === 0) { %>
+    <p class="bookings-empty">You have no bookings yet. <a href="/listings">Browse listings</a> to plan your next stay.</p>
+  <% } else { %>
+    <div class="bookings-list">
+      <% bookings.forEach((booking) => { %>
+        <article class="booking-card">
+          <% if (booking.listing) { %>
+            <div class="booking-card-info">
+              <h2><a href="/listings/<%= booking.listing._id %>"><%= booking.listing.title %></a></h2>
+              <p><%= booking.listing.location %>, <%= booking.listing.country %></p>
+              <dl>
+                <dt>Check-in</dt>
+                <dd><%= new Date(booking.checkIn).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %></dd>
+                <dt>Check-out</dt>
+                <dd><%= new Date(booking.checkOut).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %></dd>
+                <dt>Guests</dt>
+                <dd><%= booking.guests %></dd>
+                <dt>Total price</dt>
+                <dd>&#8377; <%= booking.totalPrice.toLocaleString("en-IN") %></dd>
+              </dl>
+            </div>
+            <form method="POST" action="/listings/<%= booking.listing._id %>/bookings/<%= booking._id %>?_method=DELETE" class="booking-cancel-form">
+              <button type="submit" class="btn btn-outline-danger">Cancel booking</button>
+            </form>
+          <% } else { %>
+            <p>This booking's listing is no longer available.</p>
+          <% } %>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</main>

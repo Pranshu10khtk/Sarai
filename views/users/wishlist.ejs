@@ -1,0 +1,163 @@
+<% layout("layouts/boilerplate") %>
+
+<main class="wishlist-page">
+  <div class="wishlist-header">
+    <h1>My Wishlist</h1>
+    <p class="wishlist-subtitle">Your saved stays, all in one place</p>
+  </div>
+
+  <% if (wishlist.length === 0) { %>
+    <div class="wishlist-empty">
+      <i class="fa-regular fa-heart"></i>
+      <h2>Your wishlist is empty</h2>
+      <p>Found something you love? Click the heart icon on any listing to save it here.</p>
+      <a href="/listings" class="btn btn-primary">Explore Listings</a>
+    </div>
+  <% } else { %>
+    <div class="wishlist-grid" data-listing-list>
+      <% wishlist.forEach((listing) => { %>
+        <article
+          class="stay-card"
+          data-listing-card
+          data-listing-id="<%= listing._id %>"
+          data-search="<%= [listing.title, listing.description, listing.location, listing.country].filter(Boolean).join(' ') %>"
+          data-price="<%= listing.price ?? '' %>"
+          data-tax-rate="<%= listing.taxRate || 0 %>"
+          data-tax-applicable="<%= Boolean(listing.taxApplicable) %>"
+          data-category="<%= listing.category || 'Other' %>"
+        >
+          <div class="stay-image-wrapper">
+            <img
+              src="<%= listing.images?.[0]?.url || listing.image?.url || '' %>"
+              alt="<%= listing.title %>"
+              loading="lazy"
+              decoding="async"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            >
+            <div class="stay-image-placeholder" style="display: none;" aria-hidden="true">
+              <i class="fa-regular fa-image"></i>
+            </div>
+            <button
+              class="favorite-btn is-active"
+              type="button"
+              aria-label="Remove <%= listing.title %> from wishlist"
+              aria-pressed="true"
+              data-fav-btn
+              data-listing-id="<%= listing._id %>"
+            >
+              <i class="fa-solid fa-heart"></i>
+            </button>
+          </div>
+          <div class="stay-content">
+            <h3><%= listing.title %></h3>
+            <div class="stay-meta">
+              <span>
+                <i class="fa-solid fa-location-dot"></i>
+                <%= [listing.location, listing.country].filter(Boolean).join(', ') || "Location not provided" %>
+              </span>
+              <span class="rating">
+                <i class="fa-solid fa-star"></i>
+                <%= (listing.reviews && listing.reviews.length > 0)
+                    ? (listing.reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / listing.reviews.length).toFixed(1) + ' (' + listing.reviews.length + ')'
+                    : 'New' %>
+              </span>
+            </div>
+            <div class="stay-price">
+              <strong>&#8377;<%= listing.price != null ? listing.price.toLocaleString("en-IN") : "Price unavailable" %></strong>
+              <% if (listing.price != null) { %><span>night</span><% } %>
+            </div>
+            <div class="wishlist-card-actions">
+              <a href="/listings/<%= listing._id %>" class="btn btn-outline-primary btn-sm">View Details</a>
+              <form method="POST" action="/wishlist/favorite" class="wishlist-remove-form">
+                <input type="hidden" name="listingId" value="<%= listing._id %>">
+                <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Remove from wishlist">
+                  <i class="fa-regular fa-trash-can"></i> Remove
+                </button>
+              </form>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</main>
+
+<script src="/js/listing-filters.js"></script>
+<script>
+  // Wishlist remove button handling
+  document.querySelectorAll('.wishlist-remove-form').forEach(form => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        });
+        if (response.ok) {
+          // Remove the card from DOM
+          const card = form.closest('.stay-card');
+          if (card) card.remove();
+          
+          // Check if wishlist is now empty
+          const remainingCards = document.querySelectorAll('.wishlist-grid .stay-card');
+          if (remainingCards.length === 0) {
+            location.reload();
+          }
+        }
+      } catch (err) {
+        console.error('Failed to remove from wishlist:', err);
+      }
+    });
+  });
+
+  // Favorite button handling for wishlist page
+  document.querySelectorAll('[data-fav-btn]').forEach((btn) => {
+    btn.addEventListener('click', async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const listingId = btn.dataset.listingId;
+      if (!listingId) return;
+
+      const isPressed = btn.getAttribute('aria-pressed') === 'true';
+      
+      try {
+        const response = await fetch('/wishlist/favorite', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: new URLSearchParams({ listingId })
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          btn.setAttribute('aria-pressed', String(data.inWishlist));
+          const icon = btn.querySelector('i');
+          if (icon) {
+            icon.className = data.inWishlist ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+          }
+          
+          if (!data.inWishlist) {
+            // Remove card from wishlist page
+            const card = btn.closest('.stay-card');
+            if (card) card.remove();
+            
+            const remainingCards = document.querySelectorAll('.wishlist-grid .stay-card');
+            if (remainingCards.length === 0) {
+              location.reload();
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Wishlist toggle failed:', err);
+      }
+    });
+  });
+</script>

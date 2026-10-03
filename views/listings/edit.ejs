@@ -1,98 +1,146 @@
-<% layout("/layouts/boilerplate") %>
+<% layout("layouts/boilerplate") %>
+
+<main class="edit-listing-page">
+    <a href="/listings/<%= foundListing._id %>" class="back-link">&larr; Back to listing</a>
     <h1>Edit your Listing</h1>
 
     <form class="edit-listing-form needs-validation" method="POST" action="/listings/<%= foundListing._id %>?_method=PUT" enctype="multipart/form-data" novalidate>
 
         <div class="edit-listing-field">
-        <label for="title">Title</label>
-        <input
-            id="title"
-            name="listing[title]"
-            value="<%= foundListing.title %>"
-            placeholder="Enter the title"
-            type="text"
-            class="form-control"
-            required
-        >
-        <div class="invalid-feedback">Please enter a title.</div>
+            <label for="title">Title</label>
+            <input
+                id="title"
+                name="listing[title]"
+                value="<%= foundListing.title %>"
+                placeholder="Enter the title"
+                type="text"
+                class="form-control"
+                required
+            >
+            <div class="invalid-feedback">Please enter a title.</div>
         </div>
 
         <div class="edit-listing-field">
-        <label for="description">Description</label>
-        <textarea
-            id="description"
-            name="listing[description]"
-            placeholder="Enter the description"
-        ><%= foundListing.description %></textarea>
+            <label for="description">Description</label>
+            <textarea
+                id="description"
+                name="listing[description]"
+                placeholder="Enter the description"
+                class="form-control"
+                rows="5"
+            ><%= foundListing.description %></textarea>
         </div>
 
         <div class="edit-listing-field">
-        <label for="image-file">Replace image</label>
-        <input
-            id="image-file"
-            name="listingImage"
-            accept="image/*"
-            type="file"
-        >
-        <small>Upload an image up to 5 MB, or keep the current image URL.</small>
-        <input
-            id="image"
-            name="listing[image][url]"
-            value="<%= foundListing.image?.url || '' %>"
-            placeholder="Enter image URL/link"
-            type="url"
-        >
+            <label>Current photos</label>
+            <% const currentImages = foundListing.images?.length ? foundListing.images : [foundListing.image].filter((image) => image?.url); %>
+            <div class="edit-listing-image-gallery">
+            <% currentImages.forEach((image, index) => { %>
+                <img
+                    class="edit-listing-image-preview"
+                    src="<%= image.url %>"
+                    alt="Photo <%= index + 1 %> for <%= foundListing.title %>"
+                >
+            <% }) %>
+            </div>
+            <label for="listing-images">Add photos</label>
+            <input
+                id="listing-images"
+                name="listingImages"
+                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                type="file"
+                multiple
+                class="form-control"
+            >
+            <small>Select up to 10 JPG or PNG photos, up to 10 MB each. New photos are added to the current gallery.</small>
         </div>
 
         <div class="edit-listing-row">
-        <div class="edit-listing-field">
-        <label for="price">Price</label>
-        <input
-            id="price"
-            name="listing[price]"
-            value="<%= foundListing.price %>"
-            placeholder="Enter the price"
-            type="number"
-            class="form-control"
-            min="0"
-            required
-        >
-        <div class="invalid-feedback">Please enter a valid price.</div>
+            <div class="edit-listing-field">
+                <label for="price">Price</label>
+                <input
+                    id="price"
+                    name="listing[price]"
+                    value="<%= foundListing.price %>"
+                    placeholder="Enter the price"
+                    type="number"
+                    class="form-control"
+                    min="0"
+                    required
+                >
+                <div class="invalid-feedback">Please enter a valid price.</div>
+            </div>
+
+            <div class="edit-listing-field">
+                <label for="country">Country</label>
+                <input
+                    id="country"
+                    name="listing[country]"
+                    value="<%= foundListing.country %>"
+                    placeholder="Enter the country"
+                    type="text"
+                    class="form-control"
+                    required
+                >
+                <div class="invalid-feedback">Please enter a country.</div>
+            </div>
         </div>
 
-        <div class="edit-listing-field">
-        <label for="country">Country</label>
-        <input
-            id="country"
-            name="listing[country]"
-            value="<%= foundListing.country %>"
-            placeholder="Enter the country"
-            type="text"
-            class="form-control"
-            required
-        >
-        <div class="invalid-feedback">Please enter a country.</div>
-        </div>
+        <div class="edit-listing-row">
+            <div class="edit-listing-field">
+                <label for="listing-category">Stay type</label>
+                <select id="listing-category" name="listing[category]" class="form-select" required>
+                    <% listingCategories.forEach((category) => { %>
+                        <option value="<%= category %>" <% if ((foundListing.category || "Other") === category) { %>selected<% } %>><%= category %></option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <div class="edit-listing-field">
+                <label for="listing-tax-rate">Tax rate (%)</label>
+                <input
+                    id="listing-tax-rate"
+                    name="listing[taxRate]"
+                    value="<%= foundListing.taxRate || 0 %>"
+                    type="number"
+                    class="form-control"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                >
+                <small>Used when guests choose to include applicable tax.</small>
+            </div>
         </div>
 
+        <label class="listing-tax-field" for="listing-tax-applicable">
+            <input
+                id="listing-tax-applicable"
+                name="listing[taxApplicable]"
+                type="checkbox"
+                value="true"
+                <% if (foundListing.taxApplicable) { %>checked<% } %>
+            >
+            <span>
+                <strong>Tax applies to this stay</strong>
+                <small>Tax status is shown when guests browse listings.</small>
+            </span>
+        </label>
+
         <div class="edit-listing-field">
-        <label for="location">Location</label>
-        <input
-            id="location"
-            name="listing[location]"
-            value="<%= foundListing.location %>"
-            placeholder="Enter the location"
-            type="text"
-            class="form-control"
-            required
-        >
-        <div class="invalid-feedback">Please enter a location.</div>
+            <label for="location">Location</label>
+            <input
+                id="location"
+                name="listing[location]"
+                value="<%= foundListing.location %>"
+                placeholder="Enter the location"
+                type="text"
+                class="form-control"
+                required
+            >
+            <div class="invalid-feedback">Please enter a location.</div>
         </div>
 
-       <button type="submit" class="btn edit-btn">Edit</button>
+       <button type="submit" class="btn edit-btn">Save Changes</button>
 
     </form>
-    </main>
-
-</body>
-</html>
+</main>
