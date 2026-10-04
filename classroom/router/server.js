@@ -241,6 +241,8 @@ classroomRouter.get("/flash/failure", (req, res) => {
 });
 
 app.get("/", listingController.home);
+app.get("/about", listingController.about);
+app.get("/about-us", (req, res) => res.redirect("/about"));
 app.use("/classroom", classroomRouter);
 app.use("/user", userRoutes);
 app.use("/user", dashboardRoutes);

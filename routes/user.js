@@ -8,6 +8,7 @@ const { isLoggedIn } = require("../middleware.js");
 const router = express.Router();
 
 router.get("/bookings", isLoggedIn, wrapAsync(bookingController.index));
+router.get("/wishlist", isLoggedIn, (req, res) => res.redirect("/wishlist"));
 
 router.get("/facebook", userController.facebookSignup);
 router.post("/logout", userController.logout);

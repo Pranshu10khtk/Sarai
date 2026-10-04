@@ -156,9 +156,9 @@
                                 <span class="rating">
                                     <i class="fa-solid fa-star"></i>
                                     <%= (listing.reviews && listing.reviews.length > 0)
-                                        ? (listing.reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / listing.reviews.length).toFixed(1) + '
-                                                (' + listing.reviews.length + ')' : 'New' %>
-                                        </span>
+                                        ? (listing.reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / listing.reviews.length).toFixed(1) + ' (' + listing.reviews.length + ')'
+                                        : 'New' %>
+                                </span>
                                     </div>
                                     <div class="stay-price">
                                         <strong>&#8377;<%= listing.price !=null ? listing.price.toLocaleString("en-IN")

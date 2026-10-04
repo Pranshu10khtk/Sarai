@@ -440,202 +440,204 @@
   // Category Filtering + Integrated Filters
   // ============================================
 
-  const categoryButtons = document.querySelectorAll('[data-category-filter]')
-  const listingCards = document.querySelectorAll('[data-listing-card]')
-  const emptyState = document.querySelector('[data-empty-state]')
-  const listingCount = document.querySelector('[data-listing-count]')
-  const listingCountLabel = document.querySelector('[data-listing-count-label]')
-  const clearFiltersBtn = document.querySelector('[data-clear-filters]')
-  const emptyClearBtn = document.querySelector('[data-empty-clear]')
-  const searchInput = document.querySelector('#home-search-input, #listings-search-input')
-  const categorySelect = document.querySelector('#home-category, #listings-category')
-  const priceMinInput = document.querySelector('#home-price-min, #listings-price-min')
-  const priceMaxInput = document.querySelector('#home-price-max, #listings-price-max')
-  const taxToggle = document.querySelector('#home-include-tax, #listings-include-tax')
-  const priceError = document.querySelector('[data-price-error]')
-
-  // Get listings data from the page
   const listingsPage = document.querySelector('.home-page, .listings-index-page')
-  let listingsData = []
-  if (listingsPage?.dataset.listings) {
-    try {
-      listingsData = JSON.parse(listingsPage.dataset.listings)
-    } catch {
-      listingsData = []
+  if (listingsPage) {
+    const categoryButtons = listingsPage.querySelectorAll('[data-category-filter]')
+    const listingCards = listingsPage.querySelectorAll('[data-listing-card]')
+    const emptyState = listingsPage.querySelector('[data-empty-state]')
+    const listingCount = listingsPage.querySelector('[data-listing-count]')
+    const listingCountLabel = listingsPage.querySelector('[data-listing-count-label]')
+    const clearFiltersBtn = listingsPage.querySelector('[data-clear-filters]')
+    const emptyClearBtn = listingsPage.querySelector('[data-empty-clear]')
+    const searchInput = listingsPage.querySelector('#home-search-input, #listings-search-input')
+    const categorySelect = listingsPage.querySelector('#home-category, #listings-category')
+    const priceMinInput = listingsPage.querySelector('#home-price-min, #listings-price-min')
+    const priceMaxInput = listingsPage.querySelector('#home-price-max, #listings-price-max')
+    const taxToggle = listingsPage.querySelector('#home-include-tax, #listings-include-tax')
+    const priceError = listingsPage.querySelector('[data-price-error]')
+
+    // Get listings data from the page
+    let listingsData = []
+    if (listingsPage.dataset.listings) {
+      try {
+        listingsData = JSON.parse(listingsPage.dataset.listings)
+      } catch {
+        listingsData = []
+      }
     }
-  }
 
-  const getFilteredListings = () => {
-    const query = (searchInput?.value || '').trim().toLowerCase()
-    const category = categorySelect?.value || ''
-    const minPrice = priceMinInput?.value || ''
-    const maxPrice = priceMaxInput?.value || ''
-    const includeTax = taxToggle?.checked || false
+    const getFilteredListings = () => {
+      const query = (searchInput?.value || '').trim().toLowerCase()
+      const category = categorySelect?.value || ''
+      const minPrice = priceMinInput?.value || ''
+      const maxPrice = priceMaxInput?.value || ''
+      const includeTax = taxToggle?.checked || false
 
-    // Validate min <= max
-    if (minPrice && maxPrice && Number(minPrice) > Number(maxPrice)) {
-      if (priceError) priceError.hidden = false
-      return null
-    } else {
-      if (priceError) priceError.hidden = true
-    }
+      // Validate min <= max
+      if (minPrice && maxPrice && Number(minPrice) > Number(maxPrice)) {
+        if (priceError) priceError.hidden = false
+        return null
+      } else {
+        if (priceError) priceError.hidden = true
+      }
 
-    if (typeof SaraiListingFilters !== 'undefined') {
-      return SaraiListingFilters.filterListings(listingsData, {
-        query,
-        category,
-        minPrice,
-        maxPrice,
-        includeTax
+      if (typeof SaraiListingFilters !== 'undefined') {
+        return SaraiListingFilters.filterListings(listingsData, {
+          query,
+          category,
+          minPrice,
+          maxPrice,
+          includeTax
+        })
+      }
+
+      // Fallback filter logic
+      return listingsData.filter((listing) => {
+        if (category && (listing.category || 'Other') !== category) return false
+
+        const price = listing.price != null ? Number(listing.price) : null
+        if (minPrice && (price == null || price < Number(minPrice))) return false
+        if (maxPrice && (price == null || price > Number(maxPrice))) return false
+
+        if (query) {
+          const searchable = [listing.title, listing.description, listing.location, listing.country]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase()
+          if (!searchable.includes(query)) return false
+        }
+
+        return true
       })
     }
 
-    // Fallback filter logic
-    return listingsData.filter((listing) => {
-      if (category && (listing.category || 'Other') !== category) return false
+    const applyFilters = () => {
+      const filtered = getFilteredListings()
 
-      const price = listing.price != null ? Number(listing.price) : null
-      if (minPrice && (price == null || price < Number(minPrice))) return false
-      if (maxPrice && (price == null || price > Number(maxPrice))) return false
-
-      if (query) {
-        const searchable = [listing.title, listing.description, listing.location, listing.country]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase()
-        if (!searchable.includes(query)) return false
+      if (filtered === null) {
+        // Validation error — don't update UI
+        return
       }
 
-      return true
-    })
-  }
+      const filteredIds = new Set(filtered.map((l) => l.id))
+      let visibleCount = 0
 
-  const applyFilters = () => {
-    const filtered = getFilteredListings()
+      listingCards.forEach((card) => {
+        const cardId = card.dataset.listingId
+        const matches = filteredIds.has(cardId)
+        card.hidden = !matches
+        const cardLink = card.closest('.stay-card-link')
+        if (cardLink) cardLink.hidden = !matches
+        if (matches) visibleCount++
+      })
 
-    if (filtered === null) {
-      // Validation error — don't update UI
-      return
+      if (listingCount) listingCount.textContent = visibleCount
+      if (listingCountLabel) listingCountLabel.textContent = visibleCount === 1 ? 'stay' : 'stays'
+      if (emptyState) emptyState.hidden = visibleCount > 0
+
+      // Enable/disable clear button
+      const hasFilters = searchInput?.value || categorySelect?.value || priceMinInput?.value || priceMaxInput?.value || taxToggle?.checked
+      if (clearFiltersBtn) clearFiltersBtn.disabled = !hasFilters
     }
 
-    const filteredIds = new Set(filtered.map((l) => l.id))
-    let visibleCount = 0
+    const clearAllFilters = () => {
+      if (searchInput) searchInput.value = ''
+      if (categorySelect) categorySelect.value = ''
+      if (priceMinInput) priceMinInput.value = ''
+      if (priceMaxInput) priceMaxInput.value = ''
+      if (taxToggle) {
+        taxToggle.checked = false
+        taxToggle.setAttribute('aria-checked', 'false')
+      }
+      if (priceError) priceError.hidden = true
 
-    listingCards.forEach((card) => {
-      const cardId = card.dataset.listingId
-      const matches = filteredIds.has(cardId)
-      card.hidden = !matches
-      const cardLink = card.closest('.stay-card-link')
-      if (cardLink) cardLink.hidden = !matches
-      if (matches) visibleCount++
-    })
+      // Reset category tabs to "All"
+      categoryButtons.forEach((btn) => {
+        const isAll = btn.dataset.categoryFilter === ''
+        btn.classList.toggle('is-active', isAll)
+        btn.setAttribute('aria-selected', String(isAll))
+      })
 
-    if (listingCount) listingCount.textContent = visibleCount
-    if (listingCountLabel) listingCountLabel.textContent = visibleCount === 1 ? 'stay' : 'stays'
-    if (emptyState) emptyState.hidden = visibleCount > 0
-
-    // Enable/disable clear button
-    const hasFilters = searchInput?.value || categorySelect?.value || priceMinInput?.value || priceMaxInput?.value || taxToggle?.checked
-    if (clearFiltersBtn) clearFiltersBtn.disabled = !hasFilters
-  }
-
-  const clearAllFilters = () => {
-    if (searchInput) searchInput.value = ''
-    if (categorySelect) categorySelect.value = ''
-    if (priceMinInput) priceMinInput.value = ''
-    if (priceMaxInput) priceMaxInput.value = ''
-    if (taxToggle) {
-      taxToggle.checked = false
-      taxToggle.setAttribute('aria-checked', 'false')
+      applyFilters()
     }
-    if (priceError) priceError.hidden = true
 
-    // Reset category tabs to "All"
+    // Category tab clicks — sync with dropdown
     categoryButtons.forEach((btn) => {
-      const isAll = btn.dataset.categoryFilter === ''
-      btn.classList.toggle('is-active', isAll)
-      btn.setAttribute('aria-selected', String(isAll))
+      btn.addEventListener('click', () => {
+        categoryButtons.forEach((b) => {
+          b.classList.remove('is-active')
+          b.setAttribute('aria-selected', 'false')
+        })
+        btn.classList.add('is-active')
+        btn.setAttribute('aria-selected', 'true')
+
+        // Sync dropdown
+        if (categorySelect) {
+          categorySelect.value = btn.dataset.categoryFilter
+        }
+
+        applyFilters()
+      })
     })
 
+    // Dropdown change — sync with tabs
+    if (categorySelect) {
+      categorySelect.addEventListener('change', () => {
+        const value = categorySelect.value
+        categoryButtons.forEach((btn) => {
+          const matches = btn.dataset.categoryFilter === value
+          btn.classList.toggle('is-active', matches)
+          btn.setAttribute('aria-selected', String(matches))
+        })
+        applyFilters()
+      })
+    }
+
+    // Search input
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilters)
+      searchInput.addEventListener('search', applyFilters)
+    }
+
+    // Price inputs
+    if (priceMinInput) {
+      priceMinInput.addEventListener('input', () => {
+        if (priceError) priceError.hidden = true
+        applyFilters()
+      })
+    }
+    if (priceMaxInput) {
+      priceMaxInput.addEventListener('input', () => {
+        if (priceError) priceError.hidden = true
+        applyFilters()
+      })
+    }
+
+    // Tax toggle
+    if (taxToggle) {
+      taxToggle.addEventListener('change', () => {
+        taxToggle.setAttribute('aria-checked', String(taxToggle.checked))
+        const taxLabel = document.querySelector('[data-tax-toggle-label]')
+        if (taxLabel) {
+          taxLabel.textContent = taxToggle.checked ? 'Tax included' : 'Tax excluded'
+        }
+        applyFilters()
+      })
+    }
+
+    // Clear filters buttons
+    clearFiltersBtn?.addEventListener('click', (event) => {
+      event.stopPropagation()
+      clearAllFilters()
+    })
+    emptyClearBtn?.addEventListener('click', (event) => {
+      event.stopPropagation()
+      clearAllFilters()
+    })
+
+    // Initial state
     applyFilters()
   }
-
-  // Category tab clicks — sync with dropdown
-  categoryButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      categoryButtons.forEach((b) => {
-        b.classList.remove('is-active')
-        b.setAttribute('aria-selected', 'false')
-      })
-      btn.classList.add('is-active')
-      btn.setAttribute('aria-selected', 'true')
-
-      // Sync dropdown
-      if (categorySelect) {
-        categorySelect.value = btn.dataset.categoryFilter
-      }
-
-      applyFilters()
-    })
-  })
-
-  // Dropdown change — sync with tabs
-  if (categorySelect) {
-    categorySelect.addEventListener('change', () => {
-      const value = categorySelect.value
-      categoryButtons.forEach((btn) => {
-        const matches = btn.dataset.categoryFilter === value
-        btn.classList.toggle('is-active', matches)
-        btn.setAttribute('aria-selected', String(matches))
-      })
-      applyFilters()
-    })
-  }
-
-  // Search input
-  if (searchInput) {
-    searchInput.addEventListener('input', applyFilters)
-    searchInput.addEventListener('search', applyFilters)
-  }
-
-  // Price inputs
-  if (priceMinInput) {
-    priceMinInput.addEventListener('input', () => {
-      if (priceError) priceError.hidden = true
-      applyFilters()
-    })
-  }
-  if (priceMaxInput) {
-    priceMaxInput.addEventListener('input', () => {
-      if (priceError) priceError.hidden = true
-      applyFilters()
-    })
-  }
-
-  // Tax toggle
-  if (taxToggle) {
-    taxToggle.addEventListener('change', () => {
-      taxToggle.setAttribute('aria-checked', String(taxToggle.checked))
-      const taxLabel = document.querySelector('[data-tax-toggle-label]')
-      if (taxLabel) {
-        taxLabel.textContent = taxToggle.checked ? 'Tax included' : 'Tax excluded'
-      }
-      applyFilters()
-    })
-  }
-
-  // Clear filters buttons
-  clearFiltersBtn?.addEventListener('click', (event) => {
-    event.stopPropagation()
-    clearAllFilters()
-  })
-  emptyClearBtn?.addEventListener('click', (event) => {
-    event.stopPropagation()
-    clearAllFilters()
-  })
-
-  // Initial state
-  applyFilters()
 
   // ============================================
   // Favorite / Wishlist Buttons

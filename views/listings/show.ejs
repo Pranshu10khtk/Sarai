@@ -1,391 +1,438 @@
 <% layout("layouts/boilerplate") %>
-<% const listingImages = foundListing.images?.length ? foundListing.images : [foundListing.image].filter((image) => image?.url); %>
-<% const galleryImages = listingImages.length ? listingImages : [{ url: "https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b" }]; %>
+  <% const listingImages=foundListing.images?.length ? foundListing.images : [foundListing.image].filter((image)=>
+    image?.url); %>
+    <% const galleryImages=listingImages.length ? listingImages : [{
+      url: "https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b" }]; %>
 
-  <main class="show-listing-page">
-    <a href="/listings" class="back-link">&larr; Back to listings</a>
+      <main class="show-listing-page">
+        <a href="/listings" class="back-link">&larr; Back to listings</a>
 
-    <div class="show-listing-card">
-      <div class="listing-gallery-column">
-        <div class="listing-gallery-actions">
-          <button class="listing-gallery-action" type="button" data-share-listing data-listing-title="<%= foundListing.title %>">
-            <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>
-            <span>Share</span>
-          </button>
-          <button class="listing-gallery-action" type="button" data-save-listing="<%= foundListing._id %>" aria-pressed="<%= userWishlist?.includes(foundListing._id.toString()) ? 'true' : 'false' %>">
-            <i class="fa-<%= userWishlist?.includes(foundListing._id.toString()) ? 'solid' : 'regular' %> fa-heart" aria-hidden="true"></i>
-            <span><%= userWishlist?.includes(foundListing._id.toString()) ? 'Saved' : 'Save' %></span>
-          </button>
-          <span class="visually-hidden" data-gallery-action-status aria-live="polite"></span>
-        </div>
-      <section
-        class="listing-gallery"
-        data-photo-gallery
-        data-image-count="<%= galleryImages.length %>"
-        aria-label="Photo gallery for <%= foundListing.title %>"
-      >
-        <div class="listing-gallery-track" data-photo-track role="region" aria-roledescription="carousel" aria-label="Listing photos" tabindex="0">
-          <% galleryImages.forEach((image, index) => { %>
-            <button class="listing-gallery-tile" type="button" data-gallery-open data-photo-index="<%= index %>" aria-label="Open photo <%= index + 1 %> of <%= galleryImages.length %>">
-              <img
-                src="<%= image.url %>"
-                alt="<%= foundListing.title %>, photo <%= index + 1 %>"
-                loading="<%= index < 2 ? 'eager' : 'lazy' %>"
-                decoding="async"
-                draggable="false"
-                sizes="(max-width: 768px) 100vw, (max-width: 1100px) 50vw, 700px"
-              >
-            </button>
-          <% }) %>
-        </div>
-        <% if (galleryImages.length > 1) { %>
-          <span class="listing-gallery-counter" aria-live="polite" aria-atomic="true" data-photo-count>1 / <%= galleryImages.length %></span>
-          <% if (galleryImages.length > 1) { %>
-            <button class="listing-gallery-show-all" type="button" data-gallery-open data-photo-index="0">
-              <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
-              <span>Show all photos</span>
-            </button>
-          <% } %>
-        <% } %>
-      </section>
-
-      <dialog class="photo-viewer" data-photo-viewer aria-label="Photo viewer">
-        <div class="photo-viewer-toolbar">
-          <button class="photo-viewer-close" type="button" data-viewer-close aria-label="Close photo viewer">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-          </button>
-          <p class="photo-viewer-counter" aria-live="polite" aria-atomic="true" data-viewer-count></p>
-          <span class="photo-viewer-toolbar-spacer" aria-hidden="true"></span>
-        </div>
-        <div class="photo-viewer-stage">
-          <div class="photo-viewer-track" data-viewer-track role="region" aria-roledescription="carousel" aria-label="Full-screen listing photos" tabindex="0">
-            <% galleryImages.forEach((image, index) => { %>
-              <figure class="photo-viewer-slide" data-viewer-slide>
-                <img
-                  src="<%= image.url %>"
-                  alt="<%= foundListing.title %>, photo <%= index + 1 %> of <%= galleryImages.length %>"
-                  loading="<%= index === 0 ? 'eager' : 'lazy' %>"
-                  decoding="async"
-                  draggable="false"
-                >
-              </figure>
-            <% }) %>
-          </div>
-        </div>
-        <% if (galleryImages.length > 1) { %>
-          <button class="photo-viewer-arrow photo-viewer-previous" type="button" data-viewer-previous aria-label="Previous photo">
-            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-          </button>
-          <button class="photo-viewer-arrow photo-viewer-next" type="button" data-viewer-next aria-label="Next photo">
-            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-          </button>
-        <% } %>
-      </dialog>
-      </div>
-
-      <div class="show-listing-content">
-        <p class="show-listing-eyebrow">Featured stay</p>
-        <p class="show-listing-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= foundListing.location %>, <%= foundListing.country %></p>
-        <h1><%= foundListing.title %></h1>
-        <% if (foundListing.owner) { %>
-          <p class="show-listing-owner">
-            <i class="fa-regular fa-circle-user" aria-hidden="true"></i>
-            Hosted by <strong><%= foundListing.owner.username %></strong>
-          </p>
-        <% } %>
-        <p class="show-listing-description"><%= foundListing.description %></p>
-
-        <div class="show-listing-price" data-tax-applicable="<%= Boolean(foundListing.taxApplicable) %>" data-tax-rate="<%= foundListing.taxRate || 0 %>">
-          <strong>&#8377; <%= foundListing.price != null ? foundListing.price.toLocaleString("en-IN") : "Price unavailable" %></strong>
-          <% if (foundListing.price != null) { %><span> / night</span><% } %>
-        </div>
-
-        <div class="show-listing-facts" aria-label="Listing details">
-          <span><i class="fa-solid fa-house" aria-hidden="true"></i> Entire place</span>
-          <span><i class="fa-solid fa-star" aria-hidden="true"></i> New listing</span>
-        </div>
-
-        <% if (isOwner) { %>
-          <div class="show-listing-actions">
-            <a href="/listings/<%= foundListing._id %>/edit" class="btn btn-dark"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit listing</a>
-            <form method="POST" action="/listings/<%= foundListing._id %>?_method=DELETE">
-              <button type="submit" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Delete listing</button>
-            </form>
-          </div>
-        <% } else if (sessionUser) { %>
-          <form class="booking-card" method="POST" action="/listings/<%= foundListing._id %>/bookings" data-booking-form novalidate>
-            <div class="booking-card-header">
-              <h2 class="booking-card-title">Book this stay</h2>
-              <p class="booking-card-subtitle">Select your dates and number of guests</p>
-            </div>
-
-            <div class="booking-card-body">
-              <div class="booking-field-group">
-                <div class="booking-field">
-                  <label for="checkIn" class="booking-field-label">Check-in</label>
-                  <div class="booking-input-wrap">
-                    <i class="fa-regular fa-calendar booking-input-icon" aria-hidden="true"></i>
-                    <input
-                      type="date"
-                      id="checkIn"
-                      name="booking[checkIn]"
-                      class="booking-input"
-                      required
-                      min="<%= new Date().toISOString().split('T')[0] %>"
-                      data-booking-checkin
-                      aria-describedby="checkIn-error"
-                    >
-                  </div>
-                  <p class="booking-error" id="checkIn-error" data-error-for="checkIn" role="alert"></p>
-                </div>
-
-                <div class="booking-field">
-                  <label for="checkOut" class="booking-field-label">Check-out</label>
-                  <div class="booking-input-wrap">
-                    <i class="fa-regular fa-calendar booking-input-icon" aria-hidden="true"></i>
-                    <input
-                      type="date"
-                      id="checkOut"
-                      name="booking[checkOut]"
-                      class="booking-input"
-                      required
-                      data-booking-checkout
-                      aria-describedby="checkOut-error"
-                    >
-                  </div>
-                  <p class="booking-error" id="checkOut-error" data-error-for="checkOut" role="alert"></p>
-                </div>
-              </div>
-
-              <div class="booking-field">
-                <span class="booking-field-label" id="guests-label">Guests</span>
-                <div class="booking-guest-selector" data-booking-guest-selector aria-labelledby="guests-label">
-                  <button type="button" class="booking-guest-btn" data-guest-decrement aria-label="Decrease number of guests">
-                    <i class="fa-solid fa-minus" aria-hidden="true"></i>
-                  </button>
-                  <span class="booking-guest-count" aria-live="polite">
-                    <span data-guest-count>1</span>
-                    <span data-guest-suffix>Guest</span>
-                  </span>
-                  <button type="button" class="booking-guest-btn" data-guest-increment aria-label="Increase number of guests">
-                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                  </button>
-                  <input type="hidden" name="booking[guests]" value="1" data-guest-input>
-                </div>
-                <p class="booking-error" id="guests-error" data-error-for="guests" role="alert"></p>
-              </div>
-
-              <div class="booking-summary" data-booking-summary hidden>
-                <div class="booking-summary-row">
-                  <span class="booking-summary-nights" data-summary-nights>0 nights</span>
-                  <span class="booking-summary-price" data-summary-price>&#8377; 0</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="booking-card-footer">
-              <button type="submit" class="booking-submit-btn" data-booking-submit>
-                <span class="booking-submit-text">Book now</span>
-                <span class="booking-submit-spinner" hidden>
-                  <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
-                  Checking availability...
+        <div class="show-listing-card">
+          <div class="listing-gallery-column">
+            <div class="listing-gallery-actions">
+              <button class="listing-gallery-action" type="button" data-share-listing
+                data-listing-title="<%= foundListing.title %>">
+                <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>
+                <span>Share</span>
+              </button>
+              <button class="listing-gallery-action" type="button" data-save-listing="<%= foundListing._id %>"
+                aria-pressed="<%= userWishlist?.includes(foundListing._id.toString()) ? 'true' : 'false' %>">
+                <i class="fa-<%= userWishlist?.includes(foundListing._id.toString()) ? 'solid' : 'regular' %> fa-heart"
+                  aria-hidden="true"></i>
+                <span>
+                  <%= userWishlist?.includes(foundListing._id.toString()) ? 'Saved' : 'Save' %>
                 </span>
               </button>
+              <span class="visually-hidden" data-gallery-action-status aria-live="polite"></span>
             </div>
-          </form>
-        <% } else { %>
-          <div class="booking-login-prompt" role="status">
-            <p>Please log in to book this stay.</p>
-            <a href="/user/login">Log in to book</a>
-          </div>
-        <% } %>
-      </div>
-    </div>
+            <section class="listing-gallery" data-photo-gallery data-image-count="<%= galleryImages.length %>"
+              aria-label="Photo gallery for <%= foundListing.title %>">
+              <div class="listing-gallery-track" data-photo-track role="region" aria-roledescription="carousel"
+                aria-label="Listing photos" tabindex="0">
+                <% galleryImages.forEach((image, index)=> { %>
+                  <button class="listing-gallery-tile" type="button" data-gallery-open data-photo-index="<%= index %>"
+                    aria-label="Open photo <%= index + 1 %> of <%= galleryImages.length %>">
+                    <img src="<%= image.url %>" alt="<%= foundListing.title %>, photo <%= index + 1 %>"
+                      loading="<%= index < 2 ? 'eager' : 'lazy' %>" decoding="async" draggable="false"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1100px) 50vw, 700px">
+                  </button>
+                  <% }) %>
+              </div>
+              <% if (galleryImages.length> 1) { %>
+                <span class="listing-gallery-counter" aria-live="polite" aria-atomic="true" data-photo-count>1 / <%=
+                    galleryImages.length %></span>
+                <% if (galleryImages.length> 1) { %>
+                  <button class="listing-gallery-show-all" type="button" data-gallery-open data-photo-index="0">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                    <span>Show all photos</span>
+                  </button>
+                  <% } %>
+                    <% } %>
+            </section>
 
-    <section class="review-section" aria-labelledby="review-heading">
-      <% const reviewCount = foundListing.reviews?.length || 0; %>
-      <% const averageRating = reviewCount
-        ? foundListing.reviews.reduce((total, review) => total + Number(review.rating || 0), 0) / reviewCount
-        : 0; %>
-
-      <div class="review-header">
-        <div>
-          <p class="show-listing-eyebrow">Guest feedback</p>
-          <h2 id="review-heading">What guests are saying</h2>
-          <p>Real stays, thoughtful notes, and little details from people who have been here.</p>
-        </div>
-        <% if (reviewCount) { %>
-          <div class="review-score" aria-label="Average rating <%= averageRating.toFixed(1) %> out of 5">
-            <strong><%= averageRating.toFixed(1) %></strong>
-            <div>
-              <div class="review-score-stars" aria-hidden="true">
-                <% for (let star = 1; star <= 5; star++) { %>
-                  <i class="fa-<%= star <= Math.round(averageRating) ? 'solid' : 'regular' %> fa-star"></i>
+            <dialog class="photo-viewer" data-photo-viewer aria-label="Photo viewer">
+              <div class="photo-viewer-toolbar">
+                <button class="photo-viewer-close" type="button" data-viewer-close aria-label="Close photo viewer">
+                  <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+                <p class="photo-viewer-counter" aria-live="polite" aria-atomic="true" data-viewer-count></p>
+                <span class="photo-viewer-toolbar-spacer" aria-hidden="true"></span>
+              </div>
+              <div class="photo-viewer-stage">
+                <div class="photo-viewer-track" data-viewer-track role="region" aria-roledescription="carousel"
+                  aria-label="Full-screen listing photos" tabindex="0">
+                  <% galleryImages.forEach((image, index)=> { %>
+                    <figure class="photo-viewer-slide" data-viewer-slide>
+                      <img src="<%= image.url %>"
+                        alt="<%= foundListing.title %>, photo <%= index + 1 %> of <%= galleryImages.length %>"
+                        loading="<%= index === 0 ? 'eager' : 'lazy' %>" decoding="async" draggable="false">
+                    </figure>
+                    <% }) %>
+                </div>
+              </div>
+              <% if (galleryImages.length> 1) { %>
+                <button class="photo-viewer-arrow photo-viewer-previous" type="button" data-viewer-previous
+                  aria-label="Previous photo">
+                  <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <button class="photo-viewer-arrow photo-viewer-next" type="button" data-viewer-next
+                  aria-label="Next photo">
+                  <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
                 <% } %>
-              </div>
-              <span><%= reviewCount %> review<%= reviewCount === 1 ? "" : "s" %></span>
-            </div>
+            </dialog>
           </div>
-        <% } %>
-      </div>
 
-      <div class="review-highlights" aria-label="Review highlights">
-        <span><i class="fa-solid fa-bed" aria-hidden="true"></i> Comfortable stay</span>
-        <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Great location</span>
-        <span><i class="fa-solid fa-sparkles" aria-hidden="true"></i> Thoughtfully kept</span>
-        <span><i class="fa-solid fa-heart" aria-hidden="true"></i> Loved by guests</span>
-      </div>
+          <div class="show-listing-content">
+            <p class="show-listing-eyebrow">Featured stay</p>
+            <p class="show-listing-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+              <%= foundListing.location %>, <%= foundListing.country %>
+            </p>
+            <h1>
+              <%= foundListing.title %>
+            </h1>
+            <% if (foundListing.owner) { %>
+              <p class="show-listing-owner">
+                <i class="fa-regular fa-circle-user" aria-hidden="true"></i>
+                Hosted by <strong>
+                  <%= foundListing.owner.username %>
+                </strong>
+              </p>
+              <% } %>
+                <p class="show-listing-description">
+                  <%= foundListing.description %>
+                </p>
 
-      <% if (sessionUser) { %>
-        <form class="review-form needs-validation" method="POST" action="/listings/<%= foundListing._id %>/reviews" novalidate>
-          <div class="review-form-heading">
-            <div>
-              <span class="review-form-kicker">Your turn</span>
-              <h3>Share your stay</h3>
-            </div>
-            <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+                <div class="show-listing-price" data-tax-applicable="<%= Boolean(foundListing.taxApplicable) %>"
+                  data-tax-rate="<%= foundListing.taxRate || 0 %>">
+                  <strong>&#8377; <%= foundListing.price !=null ? foundListing.price.toLocaleString("en-IN")
+                      : "Price unavailable" %></strong>
+                  <% if (foundListing.price !=null) { %><span> / night</span>
+                    <% } %>
+                </div>
+
+                <div class="show-listing-facts" aria-label="Listing details">
+                  <span><i class="fa-solid fa-house" aria-hidden="true"></i> Entire place</span>
+                  <span><i class="fa-solid fa-star" aria-hidden="true"></i> New listing</span>
+                </div>
+
+                <% if (isOwner) { %>
+                  <div class="show-listing-actions">
+                    <a href="/listings/<%= foundListing._id %>/edit" class="btn btn-dark"><i class="fa-solid fa-pen"
+                        aria-hidden="true"></i> Edit listing</a>
+                    <form method="POST" action="/listings/<%= foundListing._id %>?_method=DELETE">
+                      <button type="submit" class="btn btn-outline-danger"><i class="fa-regular fa-trash-can"
+                          aria-hidden="true"></i> Delete listing</button>
+                    </form>
+                  </div>
+                  <% } else if (sessionUser) { %>
+                    <form class="booking-card" method="POST" action="/listings/<%= foundListing._id %>/bookings"
+                      data-booking-form novalidate>
+                      <div class="booking-card-header">
+                        <h2 class="booking-card-title">Book this stay</h2>
+                        <p class="booking-card-subtitle">Select your dates and number of guests</p>
+                      </div>
+
+                      <div class="booking-card-body">
+                        <div class="booking-field-group">
+                          <div class="booking-field">
+                            <label for="checkIn" class="booking-field-label">Check-in</label>
+                            <div class="booking-input-wrap">
+                              <i class="fa-regular fa-calendar booking-input-icon" aria-hidden="true"></i>
+                              <input type="date" id="checkIn" name="booking[checkIn]" class="booking-input" required
+                                min="<%= new Date().toISOString().split('T')[0] %>" data-booking-checkin
+                                aria-describedby="checkIn-error">
+                            </div>
+                            <p class="booking-error" id="checkIn-error" data-error-for="checkIn" role="alert"></p>
+                          </div>
+
+                          <div class="booking-field">
+                            <label for="checkOut" class="booking-field-label">Check-out</label>
+                            <div class="booking-input-wrap">
+                              <i class="fa-regular fa-calendar booking-input-icon" aria-hidden="true"></i>
+                              <input type="date" id="checkOut" name="booking[checkOut]" class="booking-input" required
+                                data-booking-checkout aria-describedby="checkOut-error">
+                            </div>
+                            <p class="booking-error" id="checkOut-error" data-error-for="checkOut" role="alert"></p>
+                          </div>
+                        </div>
+
+                        <div class="booking-field">
+                          <span class="booking-field-label" id="guests-label">Guests</span>
+                          <div class="booking-guest-selector" data-booking-guest-selector
+                            aria-labelledby="guests-label">
+                            <button type="button" class="booking-guest-btn" data-guest-decrement
+                              aria-label="Decrease number of guests">
+                              <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                            </button>
+                            <span class="booking-guest-count" aria-live="polite">
+                              <span data-guest-count>1</span>
+                              <span data-guest-suffix>Guest</span>
+                            </span>
+                            <button type="button" class="booking-guest-btn" data-guest-increment
+                              aria-label="Increase number of guests">
+                              <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                            </button>
+                            <input type="hidden" name="booking[guests]" value="1" data-guest-input>
+                          </div>
+                          <p class="booking-error" id="guests-error" data-error-for="guests" role="alert"></p>
+                        </div>
+
+                        <div class="booking-summary" data-booking-summary hidden>
+                          <div class="booking-summary-row">
+                            <span class="booking-summary-nights" data-summary-nights>0 nights</span>
+                            <span class="booking-summary-price" data-summary-price>&#8377; 0</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="booking-card-footer">
+                        <button type="submit" class="booking-submit-btn" data-booking-submit>
+                          <span class="booking-submit-text">Book now</span>
+                          <span class="booking-submit-spinner" hidden>
+                            <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
+                            Checking availability...
+                          </span>
+                        </button>
+                      </div>
+                    </form>
+                    <% } else { %>
+                      <div class="booking-login-prompt" role="region" aria-label="Book this stay">
+                        <div class="booking-login-prompt-header">
+                          <div class="booking-login-prompt-badge">
+                            <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+                            <span>Reservation</span>
+                          </div>
+                          <% if (foundListing.price !=null) { %>
+                            <div class="booking-login-prompt-rate">
+                              <span class="booking-login-prompt-amount">&#8377; <%=
+                                  foundListing.price.toLocaleString("en-IN") %></span>
+                              <span class="booking-login-prompt-period">/ night</span>
+                            </div>
+                            <% } %>
+                        </div>
+
+                        <div class="booking-login-prompt-body">
+                          <div class="booking-login-prompt-cta-group">
+                            <a href="/user/login" class="booking-login-prompt-btn">
+                              <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
+                              <span>Log in to book</span>
+                              <i class="fa-solid fa-arrow-right booking-login-prompt-arrow" aria-hidden="true"></i>
+                            </a>
+                            <p class="booking-login-prompt-secondary">
+                              Don't have an account? <a href="/user/signup">Join Sarai</a>
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      <% } %>
           </div>
-          <div class="review-form-grid">
-            <div class="review-field">
-              <label for="rating" class="form-label">Rating</label>
-              <div class="rating-control">
-                <input id="rating" type="range" min="1" max="5" value="5" name="review[rating]" class="form-range" required>
-                <output for="rating" id="rating-value">5 / 5</output>
-              </div>
-              <div class="invalid-feedback">Please select a rating.</div>
-            </div>
-
-            <div class="review-field">
-              <label for="comment" class="form-label">Comments</label>
-              <textarea name="review[comment]" id="comment" rows="5" class="form-control" placeholder="What did you enjoy about this place?" required></textarea>
-              <div class="invalid-feedback">Please add a comment before submitting.</div>
-            </div>
-          </div>
-          <button type="submit" class="review-submit"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Submit review</button>
-        </form>
-      <% } else { %>
-        <div class="review-login-prompt" role="status">
-          <p>Please log in to share your experience.</p>
-          <a href="/user/login">Log in to review</a>
         </div>
-      <% } %>
 
-      <div class="reviews-list" aria-label="Guest reviews">
-        <div class="reviews-list-heading">
-          <div>
-            <span class="reviews-list-kicker">From the community</span>
-            <h3>Guest reviews</h3>
-          </div>
-          <span><%= reviewCount %> review<%= reviewCount === 1 ? "" : "s" %></span>
-        </div>
+        <section class="review-section" aria-labelledby="review-heading">
+          <% const reviewCount=foundListing.reviews?.length || 0; %>
+            <% const averageRating=reviewCount ? foundListing.reviews.reduce((total, review)=> total +
+              Number(review.rating || 0), 0) / reviewCount
+              : 0; %>
 
-        <% if (foundListing.reviews?.length) { %>
-          <div class="review-cards">
-            <% foundListing.reviews.forEach((review) => { %>
-              <article class="review-card">
-                <div class="review-card-topline">
-                  <div class="review-author-info">
-                    <span class="review-avatar" aria-hidden="true"><%= review.author?.username?.charAt(0).toUpperCase() || "G" %></span>
+              <div class="review-header">
+                <div>
+                  <p class="show-listing-eyebrow">Guest feedback</p>
+                  <h2 id="review-heading">What guests are saying</h2>
+                  <p>Real stays, thoughtful notes, and little details from people who have been here.</p>
+                </div>
+                <% if (reviewCount) { %>
+                  <div class="review-score" aria-label="Average rating <%= averageRating.toFixed(1) %> out of 5">
+                    <strong>
+                      <%= averageRating.toFixed(1) %>
+                    </strong>
                     <div>
-                      <strong><%= review.author?.username || "Guest" %></strong>
-                      <span>Stayed at this Sarai</span>
+                      <div class="review-score-stars" aria-hidden="true">
+                        <% for (let star=1; star <=5; star++) { %>
+                          <i class="fa-<%= star <= Math.round(averageRating) ? 'solid' : 'regular' %> fa-star"></i>
+                          <% } %>
+                      </div>
+                      <span>
+                        <%= reviewCount %> review<%= reviewCount===1 ? "" : "s" %>
+                      </span>
                     </div>
                   </div>
-                  <% if (review.createdAt) { %>
-                    <time datetime="<%= review.createdAt.toISOString() %>">
-                      <%= review.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
-                    </time>
                   <% } %>
-                </div>
-                <div class="review-stars" aria-label="<%= review.rating %> out of 5 stars">
-                  <% for (let star = 1; star <= 5; star++) { %>
-                    <i class="fa-<%= star <= review.rating ? 'solid' : 'regular' %> fa-star" aria-hidden="true"></i>
-                  <% } %>
-                  <span><%= review.rating %>.0</span>
-                </div>
-                <div class="review-card-footer">
-                  <p>
-                    <%= review.comment %>
-                  </p>
-                  <% if (sessionUser && review.author && review.author._id.toString() === sessionUser._id.toString()) { %>
-                    <form method="POST" action="/listings/<%= foundListing._id %>/reviews/<%= review._id %>?_method=DELETE">
-                      <button type="submit" class="review-delete" aria-label="Delete this review" title="Delete review">
-                        <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
-                      </button>
-                    </form>
-                  <% } %>
-                </div>
-              </article>
-            <% }) %>
-          </div>
-        <% } else { %>
-          <p class="reviews-empty">No reviews yet. Be the first to share your experience.</p>
-        <% } %>
-      </div>
-    </section>
+              </div>
 
-    <section class="map-section" aria-labelledby="map-heading">
-      <div class="map-section-heading">
-        <div>
-          <p class="show-listing-eyebrow">Stay somewhere memorable</p>
-          <h2 id="map-heading">Find your stay in Bhopal</h2>
-          <p>Browse Sarai homes around the lake, city centre, and quiet green neighbourhoods.</p>
-        </div>
-        <div class="map-location-pill"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Bhopal, Madhya Pradesh</div>
-      </div>
-      <div class="map-frame">
-        <div
-          id="map"
-          aria-label="Map showing Sarai stays in Bhopal"
-          data-map-token="<%= process.env.MAP_TOKEN || '' %>"
-          data-map-location="<%= [foundListing.location, foundListing.country].filter(Boolean).join(', ') %>"
-          data-listing-title="<%= foundListing.title || 'Your listing' %>"
-          data-listing-price="<%= foundListing.price != null ? `₹${foundListing.price.toLocaleString('en-IN')}` : 'Price unavailable' %>"
-        ></div>
-        <div class="map-layer-control">
-          <button class="map-layer-trigger" type="button" aria-expanded="false" aria-controls="map-layer-panel">
-            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-            <span>Layers</span>
-          </button>
-          <section class="map-layer-panel" id="map-layer-panel" aria-label="Map layers" hidden>
-            <div class="map-layer-panel-heading">
-              <h3>Map details</h3>
-              <button class="map-layer-close" type="button" aria-label="Close map layers">
-                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-              </button>
+              <div class="review-highlights" aria-label="Review highlights">
+                <span><i class="fa-solid fa-bed" aria-hidden="true"></i> Comfortable stay</span>
+                <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Great location</span>
+                <span><i class="fa-solid fa-sparkles" aria-hidden="true"></i> Thoughtfully kept</span>
+                <span><i class="fa-solid fa-heart" aria-hidden="true"></i> Loved by guests</span>
+              </div>
+
+              <% if (sessionUser) { %>
+                <form class="review-form needs-validation" method="POST"
+                  action="/listings/<%= foundListing._id %>/reviews" novalidate>
+                  <div class="review-form-heading">
+                    <div>
+                      <span class="review-form-kicker">Your turn</span>
+                      <h3>Share your stay</h3>
+                    </div>
+                    <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+                  </div>
+                  <div class="review-form-grid">
+                    <div class="review-field">
+                      <label for="rating" class="form-label">Rating</label>
+                      <div class="rating-control">
+                        <input id="rating" type="range" min="1" max="5" value="5" name="review[rating]"
+                          class="form-range" required>
+                        <output for="rating" id="rating-value">5 / 5</output>
+                      </div>
+                      <div class="invalid-feedback">Please select a rating.</div>
+                    </div>
+
+                    <div class="review-field">
+                      <label for="comment" class="form-label">Comments</label>
+                      <textarea name="review[comment]" id="comment" rows="5" class="form-control"
+                        placeholder="What did you enjoy about this place?" required></textarea>
+                      <div class="invalid-feedback">Please add a comment before submitting.</div>
+                    </div>
+                  </div>
+                  <button type="submit" class="review-submit"><i class="fa-regular fa-paper-plane"
+                      aria-hidden="true"></i> Submit review</button>
+                </form>
+                <% } else { %>
+                  <div class="review-login-prompt" role="status">
+                    <p>Please log in to share your experience.</p>
+                    <a href="/user/login">Log in to review</a>
+                  </div>
+                  <% } %>
+
+                    <div class="reviews-list" aria-label="Guest reviews">
+                      <div class="reviews-list-heading">
+                        <div>
+                          <span class="reviews-list-kicker">From the community</span>
+                          <h3>Guest reviews</h3>
+                        </div>
+                        <span>
+                          <%= reviewCount %> review<%= reviewCount===1 ? "" : "s" %>
+                        </span>
+                      </div>
+
+                      <% if (foundListing.reviews?.length) { %>
+                        <div class="review-cards">
+                          <% foundListing.reviews.forEach((review)=> { %>
+                            <article class="review-card">
+                              <div class="review-card-topline">
+                                <div class="review-author-info">
+                                  <span class="review-avatar" aria-hidden="true">
+                                    <%= review.author?.username?.charAt(0).toUpperCase() || "G" %>
+                                  </span>
+                                  <div>
+                                    <strong>
+                                      <%= review.author?.username || "Guest" %>
+                                    </strong>
+                                    <span>Stayed at this Sarai</span>
+                                  </div>
+                                </div>
+                                <% if (review.createdAt) { %>
+                                  <time datetime="<%= review.createdAt.toISOString() %>">
+                                    <%= review.createdAt.toLocaleDateString("en-IN", { day: "numeric" , month: "short" ,
+                                      year: "numeric" }) %>
+                                  </time>
+                                  <% } %>
+                              </div>
+                              <div class="review-stars" aria-label="<%= review.rating %> out of 5 stars">
+                                <% for (let star=1; star <=5; star++) { %>
+                                  <i class="fa-<%= star <= review.rating ? 'solid' : 'regular' %> fa-star"
+                                    aria-hidden="true"></i>
+                                  <% } %>
+                                    <span>
+                                      <%= review.rating %>.0
+                                    </span>
+                              </div>
+                              <div class="review-card-footer">
+                                <p>
+                                  <%= review.comment %>
+                                </p>
+                                <% if (sessionUser && review.author &&
+                                  review.author._id.toString()===sessionUser._id.toString()) { %>
+                                  <form method="POST"
+                                    action="/listings/<%= foundListing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                                    <button type="submit" class="review-delete" aria-label="Delete this review"
+                                      title="Delete review">
+                                      <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                                    </button>
+                                  </form>
+                                  <% } %>
+                              </div>
+                            </article>
+                            <% }) %>
+                        </div>
+                        <% } else { %>
+                          <p class="reviews-empty">No reviews yet. Be the first to share your experience.</p>
+                          <% } %>
+                    </div>
+        </section>
+
+        <section class="map-section" aria-labelledby="map-heading">
+          <div class="map-section-heading">
+            <div>
+              <h2 id="map-heading">Stay somewhere memorable</h2>
+              <p>Browse Sarai homes around the lake, city centre, and quiet green neighbourhoods.</p>
             </div>
-            <fieldset class="map-type-options">
-              <legend>Map type</legend>
-              <label class="map-type-option">
-                <input type="radio" name="map-type" value="default" checked>
-                <span class="map-type-swatch map-type-default" aria-hidden="true"><i class="fa-solid fa-map"></i></span>
-                <span>Default</span>
-              </label>
-              <label class="map-type-option">
-                <input type="radio" name="map-type" value="satellite">
-                <span class="map-type-swatch map-type-satellite" aria-hidden="true"><i class="fa-solid fa-earth-asia"></i></span>
-                <span>Satellite</span>
-              </label>
-              <label class="map-type-option">
-                <input type="radio" name="map-type" value="terrain">
-                <span class="map-type-swatch map-type-terrain" aria-hidden="true"><i class="fa-solid fa-mountain-sun"></i></span>
-                <span>Terrain</span>
-              </label>
-            </fieldset>
-            <div class="map-layer-divider"></div>
-            <label class="map-overlay-option">
-              <input type="checkbox" id="map-traffic-toggle">
-              <span><i class="fa-solid fa-car-side" aria-hidden="true"></i> Traffic</span>
-            </label>
-          </section>
-        </div>
-        <div class="map-key" aria-label="Map legend">
-          <span><i class="map-key-dot map-key-dot-stay" aria-hidden="true"></i> Sarai stays</span>
-          <span><i class="map-key-dot map-key-dot-city" aria-hidden="true"></i> City centre</span>
-        </div>
-      </div>
-    </section>
-</main>
 
-<script src="/js/map.js"></script>
+          </div>
+          <div class="map-frame">
+            <div id="map" aria-label="Map showing Sarai stays in Bhopal"
+              data-map-token="<%= process.env.MAP_TOKEN || '' %>"
+              data-map-location="<%= [foundListing.location, foundListing.country].filter(Boolean).join(', ') %>"
+              data-listing-title="<%= foundListing.title || 'Your listing' %>"
+              data-listing-price="<%= foundListing.price != null ? `₹${foundListing.price.toLocaleString('en-IN')}` : 'Price unavailable' %>">
+            </div>
+            <div class="map-layer-control">
+              <button class="map-layer-trigger" type="button" aria-expanded="false" aria-controls="map-layer-panel">
+                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                <span>Layers</span>
+              </button>
+              <section class="map-layer-panel" id="map-layer-panel" aria-label="Map layers" hidden>
+                <div class="map-layer-panel-heading">
+                  <h3>Map details</h3>
+                  <button class="map-layer-close" type="button" aria-label="Close map layers">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <fieldset class="map-type-options">
+                  <legend>Map type</legend>
+                  <label class="map-type-option">
+                    <input type="radio" name="map-type" value="default" checked>
+                    <span class="map-type-swatch map-type-default" aria-hidden="true"><i
+                        class="fa-solid fa-map"></i></span>
+                    <span>Default</span>
+                  </label>
+                  <label class="map-type-option">
+                    <input type="radio" name="map-type" value="satellite">
+                    <span class="map-type-swatch map-type-satellite" aria-hidden="true"><i
+                        class="fa-solid fa-earth-asia"></i></span>
+                    <span>Satellite</span>
+                  </label>
+                  <label class="map-type-option">
+                    <input type="radio" name="map-type" value="terrain">
+                    <span class="map-type-swatch map-type-terrain" aria-hidden="true"><i
+                        class="fa-solid fa-mountain-sun"></i></span>
+                    <span>Terrain</span>
+                  </label>
+                </fieldset>
+                <div class="map-layer-divider"></div>
+                <label class="map-overlay-option">
+                  <input type="checkbox" id="map-traffic-toggle">
+                  <span><i class="fa-solid fa-car-side" aria-hidden="true"></i> Traffic</span>
+                </label>
+              </section>
+            </div>
+            <div class="map-key" aria-label="Map legend">
+              <span><i class="map-key-dot map-key-dot-stay" aria-hidden="true"></i> Sarai stays</span>
+              <span><i class="map-key-dot map-key-dot-city" aria-hidden="true"></i> City center</span>
+            </div>
+          </div>
+        </section>
+      </main>
 
+      <script src="/js/map.js"></script>

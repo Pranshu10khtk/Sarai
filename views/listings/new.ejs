@@ -1,78 +1,1261 @@
 <% layout("layouts/boilerplate") %>
 
-<div class="new-listing-container">
-    <a href="/listings" class="back-link">&larr; Back to listings</a>
-    <h1>Create a New Listing</h1>
-    <p class="new-listing-intro">Add the details of your place and make it available to guests.</p>
+<main class="new-listing-page">
+    <div class="new-listing-shell">
+        <!-- Top Navigation & Introduction -->
+        <header class="new-listing-header">
+            <a href="/listings" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to listings</span>
+            </a>
+            <div class="header-titles">
+                <span class="host-badge">
+                    <i class="fa-solid fa-house-chimney-user"></i> Become a Host
+                </span>
+                <h1>Create a New Listing</h1>
+                <p class="new-listing-intro">
+                    Tell travelers about your place. Set your price, upload your best photos, and start welcoming guests.
+                </p>
+            </div>
+        </header>
 
-    <% if (typeof error !== "undefined") { %>
-        <p class="form-error" role="alert"><%= error %></p>
-    <% } %>
+        <% if (typeof error !== "undefined" && error) { %>
+            <div class="alert alert-danger new-listing-alert" role="alert">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span><%= error %></span>
+            </div>
+        <% } %>
 
-    <form method="POST" action="/listings" enctype="multipart/form-data" class="new-listing-form needs-validation" novalidate>
-        <div class="new-listing-field">
-            <label for="title" class="form-label">Title</label>
-            <input id="title" name="listing[title]" placeholder="Enter the listing title" type="text" class="form-control" required />
-            <div class="invalid-feedback">Please enter a title.</div>
-        </div>
+        <div class="new-listing-layout">
+            <!-- Left Form Column -->
+            <div class="form-column">
+                <form
+                    method="POST"
+                    action="/listings"
+                    enctype="multipart/form-data"
+                    class="new-listing-form needs-validation"
+                    novalidate
+                    id="new-listing-form"
+                >
+                    <!-- Step 1: Basic Information -->
+                    <section class="form-card" aria-labelledby="step-basic-title">
+                        <div class="form-card-header">
+                            <span class="step-indicator">1</span>
+                            <div>
+                                <h2 id="step-basic-title">Basic Information</h2>
+                                <p>Give your listing a memorable name and describe its personality.</p>
+                            </div>
+                        </div>
 
-        <div class="new-listing-field">
-            <label for="description" class="form-label">Description</label>
-            <textarea id="description" name="listing[description]" placeholder="Describe your place" class="form-control" rows="5" required></textarea>
-        </div>
+                        <div class="form-card-body">
+                            <!-- Title -->
+                            <div class="form-group">
+                                <label for="title" class="form-label">
+                                    Listing title <span class="required-star">*</span>
+                                </label>
+                                <div class="input-with-icon">
+                                    <i class="fa-solid fa-heading input-icon" aria-hidden="true"></i>
+                                    <input
+                                        id="title"
+                                        name="listing[title]"
+                                        placeholder="e.g., Lakefront Heritage Villa with Private Garden"
+                                        type="text"
+                                        class="form-control"
+                                        required
+                                        maxlength="100"
+                                        data-preview-title
+                                    />
+                                </div>
+                                <div class="field-hint">
+                                    <span>Keep it descriptive and highlight unique features.</span>
+                                </div>
+                                <div class="invalid-feedback">Please enter a descriptive title for your place.</div>
+                            </div>
 
-        <div class="new-listing-field">
-            <label for="listing-images" class="form-label">Photos</label>
-            <input id="listing-images" name="listingImages" accept=".jpg,.jpeg,.png,image/jpeg,image/png" type="file" class="form-control" multiple>
-            <small>Select up to 10 JPG or PNG photos, up to 10 MB each, or paste one image URL below.</small>
-            <input id="image-url" name="listing[image][url]" placeholder="Paste an image URL" type="url" class="form-control">
-        </div>
+                            <!-- Category Selection -->
+                            <div class="form-group">
+                                <label for="listing-category" class="form-label">
+                                    Stay type <span class="required-star">*</span>
+                                </label>
+                                <div class="input-with-icon">
+                                    <i class="fa-solid fa-shapes input-icon" aria-hidden="true"></i>
+                                    <select
+                                        id="listing-category"
+                                        name="listing[category]"
+                                        class="form-select"
+                                        required
+                                        data-preview-category
+                                    >
+                                        <% listingCategories.forEach((category) => { %>
+                                            <option value="<%= category %>"><%= category %></option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div class="field-hint">Helps travelers find the exact space they are searching for.</div>
+                                <div class="invalid-feedback">Please select a category.</div>
+                            </div>
 
-        <div class="new-listing-row">
-            <div class="new-listing-field">
-                <label for="price" class="form-label">Price per night</label>
-                    <input id="price" name="listing[price]" placeholder="Enter price" type="number" min="0" class="form-control" required>
-                        <div class="invalid-feedback">Please enter a valid price.</div>
+                            <!-- Description -->
+                            <div class="form-group">
+                                <label for="description" class="form-label">
+                                    Description <span class="required-star">*</span>
+                                </label>
+                                <textarea
+                                    id="description"
+                                    name="listing[description]"
+                                    placeholder="Tell guests about your space, its unique charm, the surroundings, and what makes staying here special..."
+                                    class="form-control form-textarea"
+                                    rows="5"
+                                    required
+                                    data-preview-desc
+                                ></textarea>
+                                <div class="field-hint">Describe amenities, the view, check-in atmosphere, or peacefulness.</div>
+                                <div class="invalid-feedback">Please write a brief description of your stay.</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Step 2: Location -->
+                    <section class="form-card" aria-labelledby="step-location-title">
+                        <div class="form-card-header">
+                            <span class="step-indicator">2</span>
+                            <div>
+                                <h2 id="step-location-title">Location</h2>
+                                <p>Where will guests be staying?</p>
+                            </div>
+                        </div>
+
+                        <div class="form-card-body">
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="location" class="form-label">
+                                        City / Area <span class="required-star">*</span>
+                                    </label>
+                                    <div class="input-with-icon">
+                                        <i class="fa-solid fa-location-dot input-icon" aria-hidden="true"></i>
+                                        <input
+                                            id="location"
+                                            name="listing[location]"
+                                            placeholder="e.g., Shamla Hills, Bhopal"
+                                            type="text"
+                                            class="form-control"
+                                            required
+                                            data-preview-location
+                                        />
+                                    </div>
+                                    <div class="invalid-feedback">Please enter the location or city.</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="country" class="form-label">
+                                        Country <span class="required-star">*</span>
+                                    </label>
+                                    <div class="input-with-icon">
+                                        <i class="fa-solid fa-globe input-icon" aria-hidden="true"></i>
+                                        <input
+                                            id="country"
+                                            name="listing[country]"
+                                            placeholder="e.g., India"
+                                            type="text"
+                                            class="form-control"
+                                            required
+                                            data-preview-country
+                                        />
+                                    </div>
+                                    <div class="invalid-feedback">Please enter the country.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Step 3: Photos -->
+                    <section class="form-card" aria-labelledby="step-photos-title">
+                        <div class="form-card-header">
+                            <span class="step-indicator">3</span>
+                            <div>
+                                <h2 id="step-photos-title">Photos & Gallery</h2>
+                                <p>Great photos make your stay stand out and inspire bookings.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-card-body">
+                            <!-- Drag & Drop Zone -->
+                            <div class="upload-dropzone" id="upload-dropzone" tabindex="0" role="button" aria-label="Upload photos">
+                                <div class="dropzone-bubble">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+                                <h3>Upload photos from your device</h3>
+                                <p>Drag & drop image files here, or <span class="dropzone-link">browse files</span></p>
+                                <span class="dropzone-spec">Supports JPG, PNG up to 5 MB each (up to 10 photos)</span>
+                                <input
+                                    id="listing-images"
+                                    name="listingImages"
+                                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                                    type="file"
+                                    class="visually-hidden"
+                                    multiple
+                                    data-file-input
+                                >
+                            </div>
+
+                            <!-- Live Selected Thumbnails -->
+                            <div class="photo-preview-grid" id="photo-preview-grid" hidden>
+                                <!-- Previews dynamically populated here -->
+                            </div>
+
+                            <div class="or-separator">
+                                <span>OR</span>
+                            </div>
+
+                            <!-- External URL Input -->
+                            <div class="form-group">
+                                <label for="image-url" class="form-label">
+                                    Or paste an online photo URL
+                                </label>
+                                <div class="input-with-icon">
+                                    <i class="fa-solid fa-link input-icon" aria-hidden="true"></i>
+                                    <input
+                                        id="image-url"
+                                        name="listing[image][url]"
+                                        placeholder="https://images.unsplash.com/photo-..."
+                                        type="url"
+                                        class="form-control"
+                                        data-preview-url
+                                    />
+                                </div>
+                                <div class="field-hint">Already have a photo hosted online? Paste the image address directly.</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Step 4: Pricing & Taxes -->
+                    <section class="form-card" aria-labelledby="step-pricing-title">
+                        <div class="form-card-header">
+                            <span class="step-indicator">4</span>
+                            <div>
+                                <h2 id="step-pricing-title">Pricing & Tax Details</h2>
+                                <p>Set your nightly base rate and manage applicable taxes.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-card-body">
+                            <!-- Price per night -->
+                            <div class="form-group">
+                                <label for="price" class="form-label">
+                                    Nightly price (&#8377;) <span class="required-star">*</span>
+                                </label>
+                                <div class="input-with-prefix">
+                                    <span class="currency-prefix">&#8377;</span>
+                                    <input
+                                        id="price"
+                                        name="listing[price]"
+                                        placeholder="3500"
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                        class="form-control price-input"
+                                        required
+                                        data-preview-price
+                                    />
+                                    <span class="input-suffix">/ night</span>
+                                </div>
+                                <div class="field-hint">Competitive rates help you attract early reviews and bookings.</div>
+                                <div class="invalid-feedback">Please enter a valid nightly price.</div>
+                            </div>
+
+                            <!-- Tax Settings -->
+                            <div class="tax-card-wrapper">
+                                <label class="tax-toggle-row" for="listing-tax-applicable">
+                                    <input
+                                        id="listing-tax-applicable"
+                                        name="listing[taxApplicable]"
+                                        type="checkbox"
+                                        value="true"
+                                        role="switch"
+                                        data-tax-toggle
+                                    >
+                                    <span class="toggle-slider" aria-hidden="true"></span>
+                                    <div class="toggle-label-group">
+                                        <strong>Tax applies to this stay</strong>
+                                        <small>Guests can toggle to see prices inclusive of applicable taxes.</small>
+                                    </div>
+                                </label>
+
+                                <div class="tax-rate-container" id="tax-rate-container" hidden>
+                                    <label for="listing-tax-rate" class="form-label">Tax rate (%)</label>
+                                    <div class="input-with-suffix">
+                                        <input
+                                            id="listing-tax-rate"
+                                            name="listing[taxRate]"
+                                            type="number"
+                                            min="0"
+                                            max="100"
+                                            step="0.01"
+                                            value="0"
+                                            class="form-control"
+                                        />
+                                        <span class="percent-suffix">%</span>
+                                    </div>
+                                    <small class="field-hint">Calculated and added when guests choose to view taxes.</small>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Form Action Bar -->
+                    <div class="form-submit-bar">
+                        <a href="/listings" class="btn btn-outline-secondary cancel-btn">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary submit-btn" id="submit-listing-btn">
+                            <span>Publish listing</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </form>
             </div>
 
-            <div class="new-listing-field">
-                <label for="location" class="form-label">Location</label>
-                <input id="location" name="listing[location]" placeholder="Enter location" type="text" class="form-control" required>
-                <div class="invalid-feedback">Please enter a location.</div>
-            </div>
+            <!-- Right Sidebar: Live Preview & Tips -->
+            <aside class="preview-column">
+                <div class="preview-sticky-wrap">
+                    <!-- Live Card Preview -->
+                    <div class="preview-card-box">
+                        <div class="preview-header">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>Live Guest Preview</span>
+                        </div>
+                        <div class="preview-card-container">
+                            <article class="stay-card preview-stay-card">
+                                <div class="stay-image-wrapper">
+                                    <img
+                                        id="preview-card-img"
+                                        src="https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b"
+                                        alt="Listing preview"
+                                        loading="lazy"
+                                    >
+                                    <span class="preview-category-badge" id="preview-category-tag">Other</span>
+                                    <span class="preview-fav-badge" aria-hidden="true">
+                                        <i class="fa-regular fa-heart"></i>
+                                    </span>
+                                </div>
+                                <div class="stay-content">
+                                    <h3 id="preview-card-title">Your listing title will appear here</h3>
+                                    <div class="stay-meta">
+                                        <span>
+                                            <i class="fa-solid fa-location-dot"></i>
+                                            <span id="preview-card-location">City, Country</span>
+                                        </span>
+                                        <span class="rating">
+                                            <i class="fa-solid fa-star"></i> New
+                                        </span>
+                                    </div>
+                                    <div class="stay-price">
+                                        <strong id="preview-card-price">&#8377; 0</strong>
+                                        <span>night</span>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
 
-            <div class="new-listing-field">
-                <label for="country" class="form-label">Country</label>
-                <input id="country" name="listing[country]" placeholder="Enter country" type="text" class="form-control" required>
-                <div class="invalid-feedback">Please enter a country.</div>
-            </div>
+                    <!-- Helpful Host Tips Card -->
+                    <div class="host-tips-card">
+                        <div class="tip-header">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <span>Hosting Tips for Success</span>
+                        </div>
+                        <ul class="tip-list">
+                            <li>
+                                <strong>High quality photos:</strong> Listings with bright, clear photos receive up to 2x more inquiries.
+                            </li>
+                            <li>
+                                <strong>Accurate descriptions:</strong> Mentioning bed comfort, WiFi speed, and noise levels builds guest trust.
+                            </li>
+                            <li>
+                                <strong>Fair pricing:</strong> Setting competitive initial rates helps you secure your first 5-star reviews faster.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
         </div>
+    </div>
+</main>
 
-        <div class="new-listing-row listing-tax-meta-row">
-            <div class="new-listing-field">
-                <label for="listing-category" class="form-label">Stay type</label>
-                <select id="listing-category" name="listing[category]" class="form-select" required>
-                    <% listingCategories.forEach((category) => { %>
-                        <option value="<%= category %>"><%= category %></option>
-                    <% }) %>
-                </select>
-            </div>
-            <div class="new-listing-field">
-                <label for="listing-tax-rate" class="form-label">Tax rate (%)</label>
-                <input id="listing-tax-rate" name="listing[taxRate]" type="number" min="0" max="100" step="0.01" value="0" class="form-control">
-                <small>Used when guests choose to include applicable tax.</small>
-            </div>
-        </div>
+<style>
+/* ==========================================================================
+   Human-Friendly Create Listing Page Styling
+   ========================================================================== */
 
-        <label class="listing-tax-field" for="listing-tax-applicable">
-            <input id="listing-tax-applicable" name="listing[taxApplicable]" type="checkbox" value="true">
-            <span>
-                <strong>Tax applies to this stay</strong>
-                <small>Tax status is shown when guests browse listings.</small>
-            </span>
-        </label>
+.new-listing-page {
+    background-color: #f8fafc;
+    min-height: calc(100vh - 120px);
+    padding: 2.25rem 0 5rem;
+}
 
-        <button type="submit" class="add-listing-btn">Add</button>
-    </form>
-</div>
-    
+.new-listing-shell {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* Header */
+.new-listing-header {
+    margin-bottom: 2rem;
+}
+
+.new-listing-header .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #475569;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: 1.25rem;
+    padding: 0.4rem 0.8rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.new-listing-header .back-link:hover {
+    color: #008f8c;
+    border-color: #008f8c;
+    background: #f0fdfa;
+}
+
+.host-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: #e6f6f5;
+    color: #008f8c;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    margin-bottom: 0.5rem;
+}
+
+.header-titles h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #193e3a;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.5rem;
+}
+
+.new-listing-intro {
+    color: #64748b;
+    font-size: 1rem;
+    margin: 0;
+    max-width: 640px;
+    line-height: 1.5;
+}
+
+.new-listing-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 2rem;
+}
+
+/* 2-Column Responsive Layout */
+.new-listing-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 2.5rem;
+    align-items: start;
+}
+
+/* Form Column */
+.form-column {
+    min-width: 0;
+}
+
+.new-listing-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+}
+
+/* Card Sections */
+.form-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 1.75rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-card:hover {
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+.form-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.step-indicator {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #193e3a;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.form-card-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #193e3a;
+    margin: 0 0 0.25rem;
+}
+
+.form-card-header p {
+    color: #64748b;
+    font-size: 0.875rem;
+    margin: 0;
+}
+
+.form-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+/* Form Controls */
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.45rem;
+}
+
+.required-star {
+    color: #ef4444;
+}
+
+.field-hint {
+    font-size: 0.785rem;
+    color: #64748b;
+    margin-top: 0.35rem;
+}
+
+/* Input with icon inside */
+.input-with-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-with-icon .input-icon {
+    position: absolute;
+    left: 14px;
+    color: #94a3b8;
+    font-size: 0.95rem;
+    pointer-events: none;
+}
+
+.input-with-icon .form-control,
+.input-with-icon .form-select {
+    padding-left: 2.6rem;
+}
+
+.form-control,
+.form-select {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0.7rem 0.95rem;
+    font-size: 0.95rem;
+    color: #1e293b;
+    transition: all 0.2s ease;
+    background-color: #ffffff;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #008f8c;
+    box-shadow: 0 0 0 3px rgba(0, 143, 140, 0.15);
+    outline: none;
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 110px;
+    line-height: 1.6;
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+}
+
+/* Upload Dropzone */
+.upload-dropzone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 14px;
+    background: #f8fafc;
+    padding: 2.25rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.upload-dropzone:hover,
+.upload-dropzone.dragover {
+    border-color: #008f8c;
+    background: #f0fdfa;
+}
+
+.dropzone-bubble {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #e6f6f5;
+    color: #008f8c;
+    font-size: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.85rem;
+    transition: transform 0.2s ease;
+}
+
+.upload-dropzone:hover .dropzone-bubble {
+    transform: translateY(-3px);
+}
+
+.upload-dropzone h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #193e3a;
+    margin: 0 0 0.35rem;
+}
+
+.upload-dropzone p {
+    color: #64748b;
+    font-size: 0.875rem;
+    margin: 0 0 0.45rem;
+}
+
+.dropzone-link {
+    color: #008f8c;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.dropzone-spec {
+    display: inline-block;
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+/* Photos Preview Grid */
+.photo-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding: 1rem;
+    background: #f1f5f9;
+    border-radius: 12px;
+}
+
+.preview-thumbnail-wrap {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.preview-thumbnail-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.or-separator {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin: 0.5rem 0;
+}
+
+.or-separator::before,
+.or-separator::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.or-separator span {
+    padding: 0 0.75rem;
+}
+
+/* Pricing Input with Prefix */
+.input-with-prefix {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.currency-prefix {
+    position: absolute;
+    left: 14px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #193e3a;
+    pointer-events: none;
+}
+
+.price-input {
+    padding-left: 2.25rem;
+    padding-right: 4.5rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #193e3a;
+}
+
+.input-suffix {
+    position: absolute;
+    right: 14px;
+    color: #64748b;
+    font-size: 0.875rem;
+    pointer-events: none;
+}
+
+/* Tax Card */
+.tax-card-wrapper {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.1rem;
+}
+
+.tax-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    margin: 0;
+}
+
+.tax-toggle-row input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background-color: #cbd5e1;
+    border-radius: 24px;
+    transition: 0.25s ease;
+    flex-shrink: 0;
+}
+
+.toggle-slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    border-radius: 50%;
+    transition: 0.25s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.tax-toggle-row input:checked + .toggle-slider {
+    background-color: #008f8c;
+}
+
+.tax-toggle-row input:checked + .toggle-slider::before {
+    transform: translateX(20px);
+}
+
+.toggle-label-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.toggle-label-group strong {
+    font-size: 0.9rem;
+    color: #1e293b;
+}
+
+.toggle-label-group small {
+    color: #64748b;
+    font-size: 0.785rem;
+}
+
+.tax-rate-container {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+    max-width: 200px;
+}
+
+.input-with-suffix {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.percent-suffix {
+    position: absolute;
+    right: 12px;
+    color: #64748b;
+    font-weight: 600;
+}
+
+/* Submit Bar */
+.form-submit-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 1rem;
+}
+
+.cancel-btn {
+    padding: 0.75rem 1.4rem;
+    font-weight: 600;
+    border-radius: 10px;
+}
+
+.submit-btn {
+    background-color: #008f8c;
+    border-color: #008f8c;
+    padding: 0.75rem 1.85rem;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    box-shadow: 0 4px 14px rgba(0, 143, 140, 0.25);
+    transition: all 0.2s ease;
+}
+
+.submit-btn:hover {
+    background-color: #007673;
+    border-color: #007673;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 143, 140, 0.35);
+}
+
+/* Right Sidebar (Preview & Tips) */
+.preview-column {
+    min-width: 0;
+}
+
+.preview-sticky-wrap {
+    position: sticky;
+    top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Live Preview Box */
+.preview-card-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 1.25rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.preview-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #008f8c;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.preview-card-container {
+    pointer-events: none;
+}
+
+.preview-stay-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.preview-stay-card .stay-image-wrapper {
+    position: relative;
+    aspect-ratio: 1.55 / 1;
+    overflow: hidden;
+    background: #f1f5f9;
+}
+
+.preview-stay-card .stay-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.preview-category-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(15, 23, 42, 0.75);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    backdrop-filter: blur(4px);
+}
+
+.preview-fav-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #475569;
+    font-size: 0.9rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.preview-stay-card .stay-content {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.preview-stay-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.preview-stay-card .stay-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8125rem;
+    color: #64748b;
+}
+
+.preview-stay-card .stay-meta i {
+    color: #008f8c;
+}
+
+.preview-stay-card .rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.preview-stay-card .rating i {
+    color: #f59e0b;
+}
+
+.preview-stay-card .stay-price {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-top: 0.2rem;
+}
+
+.preview-stay-card .stay-price strong {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #193e3a;
+}
+
+/* Tips Card */
+.host-tips-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+}
+
+.tip-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #d97706;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.75rem;
+}
+
+.tip-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-size: 0.825rem;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.tip-list strong {
+    color: #1e293b;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 992px) {
+    .new-listing-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .preview-sticky-wrap {
+        position: static;
+        order: -1;
+    }
+}
+
+@media (max-width: 640px) {
+    .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .form-card {
+        padding: 1.25rem;
+    }
+
+    .header-titles h1 {
+        font-size: 1.75rem;
+    }
+
+    .form-submit-bar {
+        flex-direction: column-reverse;
+        width: 100%;
+    }
+
+    .form-submit-bar .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+<script>
+(function() {
+    // 1. Elements
+    const titleInput = document.querySelector('[data-preview-title]');
+    const categorySelect = document.querySelector('[data-preview-category]');
+    const locationInput = document.querySelector('[data-preview-location]');
+    const countryInput = document.querySelector('[data-preview-country]');
+    const priceInput = document.querySelector('[data-preview-price]');
+    const urlInput = document.querySelector('[data-preview-url]');
+    const fileInput = document.querySelector('[data-file-input]');
+    const dropzone = document.getElementById('upload-dropzone');
+    const previewGrid = document.getElementById('photo-preview-grid');
+    const taxToggle = document.querySelector('[data-tax-toggle]');
+    const taxRateContainer = document.getElementById('tax-rate-container');
+
+    // Live preview elements
+    const cardImg = document.getElementById('preview-card-img');
+    const cardTitle = document.getElementById('preview-card-title');
+    const cardLocation = document.getElementById('preview-card-location');
+    const cardPrice = document.getElementById('preview-card-price');
+    const cardCategory = document.getElementById('preview-category-tag');
+
+    const defaultImg = "https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b";
+
+    // 2. Real-time Live Preview Updates
+    if (titleInput && cardTitle) {
+        titleInput.addEventListener('input', () => {
+            cardTitle.textContent = titleInput.value.trim() || 'Your listing title will appear here';
+        });
+    }
+
+    if (categorySelect && cardCategory) {
+        categorySelect.addEventListener('change', () => {
+            cardCategory.textContent = categorySelect.value || 'Other';
+        });
+    }
+
+    const updateLocationPreview = () => {
+        if (!cardLocation) return;
+        const loc = (locationInput?.value || '').trim();
+        const ctry = (countryInput?.value || '').trim();
+        const combined = [loc, ctry].filter(Boolean).join(', ');
+        cardLocation.textContent = combined || 'City, Country';
+    };
+
+    locationInput?.addEventListener('input', updateLocationPreview);
+    countryInput?.addEventListener('input', updateLocationPreview);
+
+    if (priceInput && cardPrice) {
+        priceInput.addEventListener('input', () => {
+            const val = parseFloat(priceInput.value);
+            if (!isNaN(val) && val >= 0) {
+                cardPrice.innerHTML = '&#8377; ' + val.toLocaleString('en-IN');
+            } else {
+                cardPrice.innerHTML = '&#8377; 0';
+            }
+        });
+    }
+
+    // 3. Image URL Input Preview
+    if (urlInput && cardImg) {
+        urlInput.addEventListener('input', () => {
+            const url = urlInput.value.trim();
+            if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+                cardImg.src = url;
+            } else if (!fileInput?.files?.length) {
+                cardImg.src = defaultImg;
+            }
+        });
+    }
+
+    // 4. File Dropzone & Multiple Image Previews
+    if (dropzone && fileInput) {
+        dropzone.addEventListener('click', () => fileInput.click());
+
+        dropzone.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInput.click();
+            }
+        });
+
+        ['dragenter', 'dragover'].forEach(name => {
+            dropzone.addEventListener(name, (e) => {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(name => {
+            dropzone.addEventListener(name, (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+            });
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            if (e.dataTransfer?.files?.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFilesSelected(fileInput.files);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            handleFilesSelected(fileInput.files);
+        });
+    }
+
+    function handleFilesSelected(files) {
+        if (!files || !files.length) return;
+
+        if (previewGrid) {
+            previewGrid.innerHTML = '';
+            previewGrid.hidden = false;
+        }
+
+        const validFiles = Array.from(files).slice(0, 10);
+
+        validFiles.forEach((file, index) => {
+            if (!file.type.startsWith('image/')) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                // Update live card with first image
+                if (index === 0 && cardImg) {
+                    cardImg.src = e.target.result;
+                }
+
+                // Append thumbnail in dropzone
+                if (previewGrid) {
+                    const thumb = document.createElement('div');
+                    thumb.className = 'preview-thumbnail-wrap';
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.alt = file.name;
+                    thumb.appendChild(img);
+                    previewGrid.appendChild(thumb);
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // 5. Tax Toggle Slider
+    if (taxToggle && taxRateContainer) {
+        taxToggle.addEventListener('change', () => {
+            taxRateContainer.hidden = !taxToggle.checked;
+        });
+    }
+
+    // 6. Bootstrap Form Validation Feedback
+    const form = document.getElementById('new-listing-form');
+    if (form) {
+        form.addEventListener('submit', (event) => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+    }
+})();
+</script>

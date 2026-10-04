@@ -149,6 +149,10 @@ const remove = async (req, res) => {
     res.redirect("/listings");
 };
 
+const about = (req, res) => {
+    res.render("about.ejs");
+};
+
 module.exports = {
     home,
     index,
@@ -157,5 +161,6 @@ module.exports = {
     create,
     edit,
     update,
-    remove
+    remove,
+    about
 };

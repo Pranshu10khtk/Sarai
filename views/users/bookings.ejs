@@ -1,37 +1,870 @@
 <% layout("layouts/boilerplate") %>
 
+<%
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const upcomingBookings = bookings.filter((b) => {
+    const checkOut = new Date(b.checkOut);
+    return checkOut >= today;
+  });
+
+  const pastBookings = bookings.filter((b) => {
+    const checkOut = new Date(b.checkOut);
+    return checkOut < today;
+  });
+%>
+
 <main class="bookings-page">
-  <h1>My Bookings</h1>
+  <header class="bookings-header">
+    <div class="bookings-header-text">
+      <span class="bookings-eyebrow">
+        <i class="fa-solid fa-suitcase-rolling"></i> Your Journeys
+      </span>
+      <h1>My Bookings</h1>
+      <p class="bookings-subtitle">Manage your reservations, view stay details, and get ready for your travels.</p>
+    </div>
+
+    <% if (bookings.length > 0) { %>
+      <div class="bookings-stats-strip">
+        <div class="stat-pill">
+          <span class="stat-pill-num"><%= bookings.length %></span>
+          <span class="stat-pill-label">Total Stays</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-pill-num"><%= upcomingBookings.length %></span>
+          <span class="stat-pill-label">Upcoming</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-pill-num"><%= pastBookings.length %></span>
+          <span class="stat-pill-label">Past Trips</span>
+        </div>
+      </div>
+    <% } %>
+  </header>
 
   <% if (bookings.length === 0) { %>
-    <p class="bookings-empty">You have no bookings yet. <a href="/listings">Browse listings</a> to plan your next stay.</p>
+    <section class="bookings-empty-card" aria-label="No bookings found">
+      <div class="empty-icon-bubble">
+        <i class="fa-solid fa-compass"></i>
+      </div>
+      <h2>No reservations yet</h2>
+      <p>When you book a stay at Sarai, your itinerary, confirmation details, and check-in times will show up right here.</p>
+      <div class="empty-actions">
+        <a href="/listings" class="btn btn-primary">
+          <i class="fa-solid fa-magnifying-glass"></i> Explore stays
+        </a>
+        <a href="/wishlist" class="btn btn-outline-primary">
+          <i class="fa-regular fa-heart"></i> View saved stays
+        </a>
+      </div>
+    </section>
   <% } else { %>
-    <div class="bookings-list">
+    <!-- Filter Tabs -->
+    <nav class="bookings-nav-tabs" role="tablist" aria-label="Filter bookings by status">
+      <button type="button" class="bookings-tab-btn is-active" data-booking-filter="all" role="tab" aria-selected="true">
+        <span>All Trips</span>
+        <span class="tab-count"><%= bookings.length %></span>
+      </button>
+      <button type="button" class="bookings-tab-btn" data-booking-filter="upcoming" role="tab" aria-selected="false">
+        <span>Upcoming</span>
+        <span class="tab-count"><%= upcomingBookings.length %></span>
+      </button>
+      <button type="button" class="bookings-tab-btn" data-booking-filter="past" role="tab" aria-selected="false">
+        <span>Past Trips</span>
+        <span class="tab-count"><%= pastBookings.length %></span>
+      </button>
+    </nav>
+
+    <!-- Bookings List -->
+    <div class="bookings-list" data-bookings-container>
       <% bookings.forEach((booking) => { %>
-        <article class="booking-card">
+        <%
+          const checkInDate = new Date(booking.checkIn);
+          const checkOutDate = new Date(booking.checkOut);
+          const nights = Math.max(1, Math.round((checkOutDate - checkInDate) / (1000 * 60 * 60 * 24)));
+
+          const isPast = checkOutDate < today;
+          const isActive = checkInDate <= today && checkOutDate >= today;
+          const statusCategory = isPast ? "past" : "upcoming";
+
+          let statusLabel = "Upcoming";
+          let statusBadgeClass = "badge-upcoming";
+          let statusIcon = "fa-regular fa-calendar-check";
+
+          if (isActive) {
+            statusLabel = "Happening now";
+            statusBadgeClass = "badge-active";
+            statusIcon = "fa-solid fa-circle-dot fa-fade";
+          } else if (isPast) {
+            statusLabel = "Completed";
+            statusBadgeClass = "badge-past";
+            statusIcon = "fa-solid fa-check";
+          }
+        %>
+        <article class="trip-booking-card" data-status="<%= statusCategory %>">
           <% if (booking.listing) { %>
-            <div class="booking-card-info">
-              <h2><a href="/listings/<%= booking.listing._id %>"><%= booking.listing.title %></a></h2>
-              <p><%= booking.listing.location %>, <%= booking.listing.country %></p>
-              <dl>
-                <dt>Check-in</dt>
-                <dd><%= new Date(booking.checkIn).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %></dd>
-                <dt>Check-out</dt>
-                <dd><%= new Date(booking.checkOut).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %></dd>
-                <dt>Guests</dt>
-                <dd><%= booking.guests %></dd>
-                <dt>Total price</dt>
-                <dd>&#8377; <%= booking.totalPrice.toLocaleString("en-IN") %></dd>
-              </dl>
+            <div class="trip-image-wrap">
+              <a href="/listings/<%= booking.listing._id %>" class="trip-image-link" tabindex="-1" aria-label="View <%= booking.listing.title %>">
+                <img
+                  src="<%= booking.listing.images?.[0]?.url || booking.listing.image?.url || 'https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b' %>"
+                  alt="<%= booking.listing.title %>"
+                  loading="lazy"
+                  decoding="async"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                >
+                <div class="trip-image-placeholder" style="display: none;" aria-hidden="true">
+                  <i class="fa-regular fa-image"></i>
+                </div>
+              </a>
+              <span class="trip-status-badge <%= statusBadgeClass %>">
+                <i class="<%= statusIcon %>"></i> <%= statusLabel %>
+              </span>
+              <span class="trip-nights-pill">
+                <i class="fa-solid fa-moon"></i> <%= nights %> <%= nights === 1 ? 'night' : 'nights' %>
+              </span>
             </div>
-            <form method="POST" action="/listings/<%= booking.listing._id %>/bookings/<%= booking._id %>?_method=DELETE" class="booking-cancel-form">
-              <button type="submit" class="btn btn-outline-danger">Cancel booking</button>
-            </form>
+
+            <div class="trip-card-content">
+              <div class="trip-main-info">
+                <div class="trip-title-row">
+                  <div>
+                    <h2 class="trip-title">
+                      <a href="/listings/<%= booking.listing._id %>"><%= booking.listing.title %></a>
+                    </h2>
+                    <p class="trip-location">
+                      <i class="fa-solid fa-location-dot"></i>
+                      <%= [booking.listing.location, booking.listing.country].filter(Boolean).join(', ') || "Location not provided" %>
+                    </p>
+                  </div>
+                  <div class="trip-price-box">
+                    <span class="trip-price-label">Total amount</span>
+                    <strong class="trip-price-value">
+                      &#8377; <%= booking.totalPrice ? booking.totalPrice.toLocaleString("en-IN") : "0" %>
+                    </strong>
+                  </div>
+                </div>
+
+                <div class="trip-schedule-grid">
+                  <div class="trip-schedule-card">
+                    <span class="schedule-label">Check-in</span>
+                    <strong class="schedule-date"><%= checkInDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %></strong>
+                    <span class="schedule-sub"><%= checkInDate.toLocaleDateString("en-IN", { weekday: "short" }) %></span>
+                  </div>
+
+                  <div class="trip-schedule-separator" aria-hidden="true">
+                    <i class="fa-solid fa-arrow-right-long"></i>
+                  </div>
+
+                  <div class="trip-schedule-card">
+                    <span class="schedule-label">Check-out</span>
+                    <strong class="schedule-date"><%= checkOutDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %></strong>
+                    <span class="schedule-sub"><%= checkOutDate.toLocaleDateString("en-IN", { weekday: "short" }) %></span>
+                  </div>
+
+                  <div class="trip-guests-pill">
+                    <i class="fa-solid fa-user-group"></i>
+                    <span><%= booking.guests %> <%= booking.guests === 1 ? 'Guest' : 'Guests' %></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="trip-card-actions-bar">
+                <span class="trip-booked-date">
+                  <% if (booking.createdAt) { %>
+                    <i class="fa-regular fa-clock"></i> Booked on <%= new Date(booking.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
+                  <% } %>
+                </span>
+
+                <div class="trip-actions-group">
+                  <a href="/listings/<%= booking.listing._id %>" class="btn btn-outline-primary btn-sm">
+                    <i class="fa-regular fa-eye"></i> View details
+                  </a>
+
+                  <% if (!isPast) { %>
+                    <form method="POST" action="/listings/<%= booking.listing._id %>/bookings/<%= booking._id %>?_method=DELETE" class="trip-cancel-form" onsubmit="return confirm('Are you sure you want to cancel this booking? This will release your reserved dates.');">
+                      <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="fa-regular fa-trash-can"></i> Cancel
+                      </button>
+                    </form>
+                  <% } else { %>
+                    <a href="/listings/<%= booking.listing._id %>" class="btn btn-primary btn-sm">
+                      <i class="fa-solid fa-rotate-right"></i> Book again
+                    </a>
+                  <% } %>
+                </div>
+              </div>
+            </div>
           <% } else { %>
-            <p>This booking's listing is no longer available.</p>
+            <div class="trip-unavailable-card">
+              <div class="trip-unavailable-icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+              <div class="trip-unavailable-info">
+                <h3>Stay no longer available</h3>
+                <p>The host has unlisted this property, but your historical booking records remain intact.</p>
+                <div class="trip-unavailable-dates">
+                  <span><strong>Dates:</strong> <%= checkInDate.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) %> &rarr; <%= checkOutDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %></span>
+                  <span><strong>Total:</strong> &#8377; <%= booking.totalPrice ? booking.totalPrice.toLocaleString("en-IN") : "0" %></span>
+                </div>
+              </div>
+            </div>
           <% } %>
         </article>
       <% }) %>
+
+      <!-- Empty state when filtering -->
+      <div class="bookings-empty-filter" hidden>
+        <i class="fa-regular fa-calendar-xmark"></i>
+        <h3>No trips in this view</h3>
+        <p>Switch tabs to explore your other reservations or browse new destinations.</p>
+        <button type="button" class="btn btn-outline-primary btn-sm" data-reset-filter>Show all trips</button>
+      </div>
     </div>
   <% } %>
 </main>
+
+<style>
+/* ==========================================================================
+   Bookings Page Modern Styling
+   ========================================================================== */
+
+.bookings-page {
+  padding: 2.25rem 0 4.5rem;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+/* Header */
+.bookings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.bookings-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #008f8c;
+  margin-bottom: 0.35rem;
+}
+
+.bookings-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #193e3a;
+  margin: 0 0 0.4rem;
+  letter-spacing: -0.02em;
+}
+
+.bookings-subtitle {
+  color: #64748b;
+  margin: 0;
+  font-size: 0.95rem;
+  max-width: 580px;
+}
+
+/* Stats Strip */
+.bookings-stats-strip {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.stat-pill {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.65rem 1.1rem;
+  text-align: center;
+  min-width: 90px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.stat-pill-num {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #193e3a;
+  line-height: 1.2;
+}
+
+.stat-pill-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Filter Navigation Tabs */
+.bookings-nav-tabs {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 12px;
+  gap: 4px;
+  margin-bottom: 1.75rem;
+}
+
+.bookings-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: none;
+  background: transparent;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #64748b;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bookings-tab-btn:hover {
+  color: #1e293b;
+}
+
+.bookings-tab-btn.is-active {
+  background: #ffffff;
+  color: #193e3a;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+  min-width: 20px;
+  transition: all 0.2s ease;
+}
+
+.bookings-tab-btn.is-active .tab-count {
+  background: #008f8c;
+  color: #ffffff;
+}
+
+/* Trip Card */
+.bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.trip-booking-card {
+  display: flex;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.trip-booking-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+  border-color: #cbd5e1;
+}
+
+/* Thumbnail Wrap */
+.trip-image-wrap {
+  position: relative;
+  width: 260px;
+  min-width: 260px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.trip-image-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.trip-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+  display: block;
+}
+
+.trip-booking-card:hover .trip-image-wrap img {
+  transform: scale(1.04);
+}
+
+.trip-image-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 2rem;
+  background: #f8fafc;
+}
+
+/* Badges on image */
+.trip-status-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  z-index: 2;
+}
+
+.badge-upcoming {
+  background: rgba(236, 253, 245, 0.95);
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.badge-active {
+  background: rgba(254, 243, 199, 0.95);
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.badge-past {
+  background: rgba(241, 245, 249, 0.95);
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.trip-nights-pill {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(15, 23, 42, 0.75);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  backdrop-filter: blur(6px);
+  z-index: 2;
+}
+
+/* Card Content */
+.trip-card-content {
+  flex: 1;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.trip-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.trip-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 0.35rem;
+  line-height: 1.3;
+}
+
+.trip-title a {
+  color: #193e3a;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.trip-title a:hover {
+  color: #008f8c;
+}
+
+.trip-location {
+  color: #64748b;
+  font-size: 0.875rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.trip-location i {
+  color: #008f8c;
+}
+
+.trip-price-box {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.trip-price-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 2px;
+}
+
+.trip-price-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #193e3a;
+  letter-spacing: -0.01em;
+}
+
+/* Schedule Grid */
+.trip-schedule-grid {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  background: #f8fafc;
+  border: 1px solid #edf2f7;
+  border-radius: 12px;
+}
+
+.trip-schedule-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 105px;
+}
+
+.schedule-label {
+  font-size: 0.725rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+
+.schedule-date {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.schedule-sub {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.trip-schedule-separator {
+  color: #cbd5e1;
+  font-size: 0.95rem;
+  padding: 0 0.25rem;
+}
+
+.trip-guests-pill {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.trip-guests-pill i {
+  color: #008f8c;
+}
+
+/* Footer / Actions Bar */
+.trip-card-actions-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #f1f5f9;
+  flex-wrap: wrap;
+}
+
+.trip-booked-date {
+  font-size: 0.8125rem;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.trip-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.trip-cancel-form {
+  margin: 0;
+}
+
+.trip-actions-group .btn {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Unavailable listing card */
+.trip-unavailable-card {
+  display: flex;
+  gap: 1.25rem;
+  padding: 1.75rem;
+  align-items: center;
+  width: 100%;
+  background: #f8fafc;
+}
+
+.trip-unavailable-icon {
+  font-size: 2.25rem;
+  color: #f59e0b;
+}
+
+.trip-unavailable-info h3 {
+  font-size: 1.1rem;
+  margin: 0 0 0.35rem;
+  color: #334155;
+}
+
+.trip-unavailable-info p {
+  font-size: 0.875rem;
+  color: #64748b;
+  margin: 0 0 0.65rem;
+}
+
+.trip-unavailable-dates {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+/* Empty States */
+.bookings-empty-card {
+  text-align: center;
+  padding: 4.5rem 1.5rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03);
+}
+
+.empty-icon-bubble {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #f0fdfa;
+  color: #008f8c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid #ccfbf1;
+}
+
+.bookings-empty-card h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #193e3a;
+  margin: 0 0 0.5rem;
+}
+
+.bookings-empty-card p {
+  color: #64748b;
+  max-width: 460px;
+  margin: 0 auto 1.75rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.empty-actions .btn {
+  padding: 0.6rem 1.25rem;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.bookings-empty-filter {
+  text-align: center;
+  padding: 3.5rem 1rem;
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+  color: #64748b;
+}
+
+.bookings-empty-filter i {
+  font-size: 2.5rem;
+  color: #94a3b8;
+  margin-bottom: 0.75rem;
+  display: block;
+}
+
+.bookings-empty-filter h3 {
+  font-size: 1.25rem;
+  color: #1e293b;
+  margin: 0 0 0.35rem;
+}
+
+.bookings-empty-filter p {
+  font-size: 0.9rem;
+  margin: 0 0 1.25rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .bookings-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .bookings-stats-strip {
+    width: 100%;
+  }
+
+  .stat-pill {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .trip-booking-card {
+    flex-direction: column;
+  }
+
+  .trip-image-wrap {
+    width: 100%;
+    min-width: 100%;
+    height: 190px;
+  }
+
+  .trip-card-content {
+    padding: 1.25rem;
+  }
+
+  .trip-title-row {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .trip-price-box {
+    text-align: left;
+  }
+
+  .trip-guests-pill {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .trip-card-actions-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .trip-actions-group {
+    width: 100%;
+  }
+
+  .trip-actions-group .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .trip-cancel-form {
+    flex: 1;
+  }
+
+  .trip-cancel-form .btn {
+    width: 100%;
+  }
+}
+</style>
+
+<script>
+  // Client-side Tab Filtering for Bookings
+  document.querySelectorAll('[data-booking-filter]').forEach((tabBtn) => {
+    tabBtn.addEventListener('click', () => {
+      document.querySelectorAll('[data-booking-filter]').forEach((b) => {
+        b.classList.remove('is-active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      tabBtn.classList.add('is-active');
+      tabBtn.setAttribute('aria-selected', 'true');
+
+      const filter = tabBtn.dataset.bookingFilter;
+      const cards = document.querySelectorAll('.trip-booking-card');
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const status = card.dataset.status;
+        const matches = filter === 'all' || status === filter;
+        card.style.display = matches ? 'flex' : 'none';
+        if (matches) visibleCount++;
+      });
+
+      const emptyFilterState = document.querySelector('.bookings-empty-filter');
+      if (emptyFilterState) {
+        emptyFilterState.hidden = visibleCount > 0;
+      }
+    });
+  });
+
+  // Reset filter button
+  const resetBtn = document.querySelector('[data-reset-filter]');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      const allTab = document.querySelector('[data-booking-filter="all"]');
+      if (allTab) allTab.click();
+    });
+  }
+</script>

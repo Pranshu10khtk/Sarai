@@ -2,6 +2,7 @@ const ExpressError = require("../utils/ExpressError.js");
 const mongoose = require("mongoose");
 const Listing = require("../models/Listing.js");
 const User = require("../models/user.js");
+const Review = require("../models/review.js");
 
 const toggle = async (req, res) => {
     const listingId = req.body.listingId || req.query.listingId;
@@ -16,10 +17,14 @@ const toggle = async (req, res) => {
         throw new ExpressError(404, "Listing not found");
     }
 
-    const isInWishlist = user.wishlist.some(id => id.equals(listingId));
+    if (!user.wishlist) {
+        user.wishlist = [];
+    }
+
+    const isInWishlist = user.wishlist.some(id => (id._id || id).toString() === listingId.toString());
 
     if (isInWishlist) {
-        user.wishlist = user.wishlist.filter(id => !id.equals(listingId));
+        user.wishlist = user.wishlist.filter(id => (id._id || id).toString() !== listingId.toString());
         await user.save();
         req.flash("success", "Removed from wishlist");
     } else {
@@ -37,8 +42,14 @@ const toggle = async (req, res) => {
 };
 
 const index = async (req, res) => {
-    const user = await User.findById(req.user._id).populate("wishlist");
-    res.render("users/wishlist", { wishlist: user.wishlist.filter(Boolean) });
+    const user = await User.findById(req.user._id).populate({
+        path: "wishlist",
+        populate: {
+            path: "reviews"
+        }
+    });
+    const wishlist = (user && user.wishlist ? user.wishlist : []).filter(Boolean);
+    res.render("users/wishlist", { wishlist });
 };
 
 module.exports = {
