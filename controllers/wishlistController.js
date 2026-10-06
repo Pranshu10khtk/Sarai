@@ -38,7 +38,20 @@ const toggle = async (req, res) => {
         return res.json({ success: true, inWishlist: !isInWishlist });
     }
 
-    res.redirect(req.get("Referrer") || `/listings/${listingId}`);
+    const referrer = req.get("Referrer") || "";
+    let safeRedirect = `/listings/${listingId}`;
+    if (referrer) {
+        try {
+            const parsed = new URL(referrer, `${req.protocol}://${req.get("host")}`);
+            if (parsed.host === req.get("host")) {
+                safeRedirect = parsed.pathname + parsed.search;
+            }
+        } catch {
+            safeRedirect = `/listings/${listingId}`;
+        }
+    }
+
+    res.redirect(safeRedirect);
 };
 
 const index = async (req, res) => {

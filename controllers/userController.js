@@ -13,11 +13,39 @@ const facebookSignup = (req, res) => {
     res.redirect("/user/signup");
 };
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const signup = async (req, res, next) => {
     try {
-        const { username, email, password } = req.body;
-        const newUser = new User({ username, email });
-        const registeredUser = await User.register(newUser, password);
+        const { username, email, password } = req.body || {};
+
+        const cleanUsername = typeof username === "string" ? username.trim() : "";
+        const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+        const cleanPassword = typeof password === "string" ? password : "";
+
+        if (!cleanUsername || cleanUsername.length < 3) {
+            req.flash("error", "Username must be at least 3 characters long.");
+            return res.redirect("/user/signup");
+        }
+
+        if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+            req.flash("error", "Please provide a valid email address.");
+            return res.redirect("/user/signup");
+        }
+
+        if (!cleanPassword || cleanPassword.length < 8) {
+            req.flash("error", "Password must be at least 8 characters long.");
+            return res.redirect("/user/signup");
+        }
+
+        const existingUserByEmail = await User.findOne({ email: cleanEmail });
+        if (existingUserByEmail) {
+            req.flash("error", "An account with that email address already exists.");
+            return res.redirect("/user/signup");
+        }
+
+        const newUser = new User({ username: cleanUsername, email: cleanEmail });
+        const registeredUser = await User.register(newUser, cleanPassword);
 
         req.login(registeredUser, (loginError) => {
             if (loginError) {
@@ -36,8 +64,11 @@ const signup = async (req, res, next) => {
 
 const login = (req, res) => {
     req.flash("success", "Welcome back to Sarai.");
-    const redirectUrl = req.session.returnTo || "/listings";
+    let redirectUrl = req.session.returnTo || "/listings";
     delete req.session.returnTo;
+    if (typeof redirectUrl !== "string" || !redirectUrl.startsWith("/") || redirectUrl.startsWith("//")) {
+        redirectUrl = "/listings";
+    }
     res.redirect(redirectUrl);
 };
 

@@ -44,6 +44,13 @@ if (isProduction) {
 	app.set("trust proxy", 1);
 }
 
+app.use((req, res, next) => {
+	res.setHeader("X-Content-Type-Options", "nosniff");
+	res.setHeader("X-Frame-Options", "SAMEORIGIN");
+	res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+	next();
+});
+
 app.locals.sessionUser = null;
 app.locals.success = [];
 app.locals.error = [];
@@ -117,6 +124,9 @@ app.use(passport.initialize());
 app.use(passport.session());
 passport.use(new LocalStrategy(async (identifier, password, done) => {
 	try {
+		if (typeof identifier !== "string" || !identifier.trim() || typeof password !== "string") {
+			return done(null, false, { message: "Enter your username or email and password." });
+		}
 		const normalizedIdentifier = identifier.trim();
 		const user = await User.findOne({
 			$or: [
@@ -153,24 +163,26 @@ app.use((req, res, next) => {
 	next();
 });
 
-app.get("/demouser", async (req, res) => {
-	try {
-		let existingUser = await User.findOne({ username: "promythes" });
-		if (existingUser) {
-			return res.send(existingUser);
+if (!isProduction) {
+	app.get("/demouser", async (req, res) => {
+		try {
+			let existingUser = await User.findOne({ username: "promythes" });
+			if (existingUser) {
+				return res.send(existingUser);
+			}
+
+			let fakeUser = new User({
+				email: "my@gmail.com",
+				username : "promythes"
+			});
+
+			let registereduser = await User.register(fakeUser, "helloworld");
+			res.send(registereduser);
+		} catch (err) {
+			res.status(500).send({ error: err.message });
 		}
-
-		let fakeUser = new User({
-			email: "my@gmail.com",
-			username : "promythes"
-		});
-
-		let registereduser = await User.register(fakeUser, "helloworld");
-		res.send(registereduser);
-	} catch (err) {
-		res.status(500).send({ error: err.message });
-	}
-});
+	});
+}
 
 
 const classroomRouter = express.Router();
@@ -272,8 +284,9 @@ app.use((err, req, res, next) => {
 	res.status(statusCode).render("errors/404", { statusCode, message });
 });
 
+const PORT = process.env.PORT || 8080;
 if (require.main === module) {
-	app.listen(8080, () => console.log("server is listening to the port 8080"));
+	app.listen(PORT, () => console.log(`server is listening to the port ${PORT}`));
 }
 
 module.exports = app;

@@ -62,6 +62,14 @@ const listingSchema = new Schema({
     }]
 });
 
+const Review = require("./review.js");
+
+listingSchema.post("findOneAndDelete", async (listing) => {
+    if (listing && listing.reviews && listing.reviews.length) {
+        await Review.deleteMany({ _id: { $in: listing.reviews } });
+    }
+});
+
 const listing = mongoose.model("listing", listingSchema);
 
 module.exports = listing;
