@@ -198,6 +198,71 @@
                     </form>
                     <% } else { %>
                       <div class="booking-login-prompt" role="region" aria-label="Book this stay">
+                        <style>
+                          .booking-login-prompt-btn {
+                            display: inline-flex !important;
+                            align-items: center !important;
+                            justify-content: center !important;
+                            gap: 0.65rem !important;
+                            width: 100% !important;
+                            max-width: 20rem !important;
+                            min-height: 3.2rem !important;
+                            padding: 0.75rem 1.6rem !important;
+                            border-radius: 0.65rem !important;
+                            background: #193e3a !important;
+                            background-color: #193e3a !important;
+                            color: #ffffff !important;
+                            font-size: 0.95rem !important;
+                            font-weight: 600 !important;
+                            text-decoration: none !important;
+                            letter-spacing: 0.01em !important;
+                            box-shadow: 0 4px 14px rgba(25, 62, 58, 0.18) !important;
+                            transition: background-color 0.25s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease !important;
+                            cursor: pointer !important;
+                          }
+
+                          .booking-login-prompt-btn i,
+                          .booking-login-prompt-btn span {
+                            color: #ffffff !important;
+                            transition: color 0.25s ease, transform 0.25s ease !important;
+                          }
+
+                          .booking-login-prompt-btn:hover,
+                          .booking-login-prompt-btn:focus-visible {
+                            background: linear-gradient(135deg, #008f8c 0%, #007673 100%) !important;
+                            background-color: #008f8c !important;
+                            color: #ffffff !important;
+                            box-shadow: 0 8px 22px rgba(0, 143, 140, 0.38) !important;
+                            transform: translateY(-2px) !important;
+                            text-decoration: none !important;
+                          }
+
+                          .booking-login-prompt-btn:hover i,
+                          .booking-login-prompt-btn:hover span,
+                          .booking-login-prompt-btn:focus-visible i,
+                          .booking-login-prompt-btn:focus-visible span {
+                            color: #ffffff !important;
+                          }
+
+                          .booking-login-prompt-arrow {
+                            transition: transform 0.25s ease, color 0.25s ease !important;
+                            font-size: 0.85rem !important;
+                          }
+
+                          .booking-login-prompt-btn:hover .booking-login-prompt-arrow,
+                          .booking-login-prompt-btn:focus-visible .booking-login-prompt-arrow {
+                            transform: translateX(4px) !important;
+                            color: #ffffff !important;
+                          }
+
+                          .booking-login-prompt-btn:active {
+                            background: #007673 !important;
+                            background-color: #007673 !important;
+                            color: #ffffff !important;
+                            transform: translateY(0) scale(0.99) !important;
+                            box-shadow: 0 2px 8px rgba(0, 143, 140, 0.25) !important;
+                          }
+                        </style>
                         <div class="booking-login-prompt-header">
                           <div class="booking-login-prompt-badge">
                             <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>

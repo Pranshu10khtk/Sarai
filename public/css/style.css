@@ -4289,8 +4289,9 @@ body>.container {
 }
 
 .booking-login-prompt-btn:hover {
-    background: var(--booking-focus, var(--sarai-teal, #008f8c));
-    box-shadow: 0 0.55rem 1.4rem rgba(0, 143, 140, 0.28);
+    background: linear-gradient(135deg, #008f8c 0%, #007673 100%);
+    background-color: var(--booking-focus, var(--sarai-teal, #008f8c));
+    box-shadow: 0 0.55rem 1.4rem rgba(0, 143, 140, 0.35);
     transform: translateY(-2px);
     color: #ffffff !important;
     text-decoration: none !important;
