@@ -4153,6 +4153,12 @@ body>.container {
 /* Booking Login Prompt */
 
 .booking-login-prompt {
+    --booking-radius: 0.85rem;
+    --booking-shadow: 0 0.6rem 1.8rem rgba(25, 62, 58, 0.08);
+    --booking-shadow-hover: 0 1rem 2.5rem rgba(25, 62, 58, 0.12);
+    --booking-border: #dce9e7;
+    --booking-focus: #008f8c;
+
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
@@ -4273,18 +4279,32 @@ body>.container {
     text-decoration: none !important;
     letter-spacing: 0.01em;
     box-shadow: 0 0.35rem 1rem rgba(25, 62, 58, 0.18);
-    transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.booking-login-prompt-btn i,
+.booking-login-prompt-btn span {
+    color: inherit;
+    transition: color 0.2s ease;
 }
 
 .booking-login-prompt-btn:hover {
-    background: var(--booking-focus);
+    background: var(--booking-focus, var(--sarai-teal, #008f8c));
     box-shadow: 0 0.55rem 1.4rem rgba(0, 143, 140, 0.28);
     transform: translateY(-2px);
     color: #ffffff !important;
     text-decoration: none !important;
 }
 
+.booking-login-prompt-btn:hover i,
+.booking-login-prompt-btn:hover span,
+.booking-login-prompt-btn:hover .booking-login-prompt-arrow {
+    color: #ffffff !important;
+}
+
 .booking-login-prompt-btn:active {
+    background: var(--sarai-ink);
+    color: #ffffff !important;
     transform: translateY(0);
     box-shadow: 0 0.2rem 0.5rem rgba(0, 143, 140, 0.2);
 }
@@ -4292,15 +4312,18 @@ body>.container {
 .booking-login-prompt-btn:focus-visible {
     outline: 3px solid rgba(0, 143, 140, 0.4);
     outline-offset: 3px;
+    color: #ffffff !important;
 }
 
 .booking-login-prompt-arrow {
-    transition: transform 0.2s ease;
+    transition: transform 0.2s ease, color 0.2s ease;
     font-size: 0.85rem;
+    color: inherit;
 }
 
 .booking-login-prompt-btn:hover .booking-login-prompt-arrow {
     transform: translateX(4px);
+    color: #ffffff !important;
 }
 
 .booking-login-prompt-secondary {
