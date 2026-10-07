@@ -4691,6 +4691,7 @@ body>.container {
     background: #fff;
     box-shadow: 0 0.75rem 2rem rgba(25, 62, 58, 0.14);
     animation: dropdown-in 0.18s ease both;
+    z-index: 1001;
 }
 
 .sarai-navbar-dropdown[hidden] {
