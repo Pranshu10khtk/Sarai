@@ -1,6 +1,32 @@
 (() => {
   'use strict'
 
+  // ============================================
+  // SARAI Fullscreen Loader Lifecycle
+  // ============================================
+  const saraiLoader = document.querySelector('#sarai-loader')
+  if (saraiLoader) {
+    const hideLoader = () => {
+      if (saraiLoader.classList.contains('is-hidden')) return
+      document.body.classList.remove('is-loading')
+      saraiLoader.classList.add('is-hidden')
+      window.setTimeout(() => {
+        saraiLoader.setAttribute('aria-hidden', 'true')
+      }, 500)
+    }
+
+    if (document.readyState === 'complete') {
+      window.setTimeout(hideLoader, 250)
+    } else {
+      window.addEventListener('load', () => {
+        window.setTimeout(hideLoader, 250)
+      })
+    }
+
+    // Safety fallback: ensure loader never remains stuck indefinitely
+    window.setTimeout(hideLoader, 3500)
+  }
+
   const rating = document.querySelector('#rating')
   const ratingValue = document.querySelector('#rating-value')
 

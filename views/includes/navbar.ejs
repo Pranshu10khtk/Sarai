@@ -21,8 +21,8 @@
     <!-- Right: Auth + Host -->
     <div class="sarai-navbar-right">
       <% if (typeof sessionUser !=='undefined' && sessionUser) { %>
-        <a class="sarai-navbar-host-link" href="/listings/new">
-          <i class="fa-solid fa-house-chimney" aria-hidden="true"></i>
+        <a class="sarai-navbar-host-link" href="/listings/new" aria-label="Become a Host">
+          <i class="fa-solid fa-house" aria-hidden="true"></i>
           <span>Become a Host</span>
         </a>
         <div class="sarai-navbar-profile" data-profile-menu>
@@ -71,8 +71,8 @@
           </div>
         </div>
       <% } else { %>
-        <a class="sarai-navbar-host-link" href="/listings/new">
-          <i class="fa-solid fa-house-chimney" aria-hidden="true"></i>
+        <a class="sarai-navbar-host-link" href="/listings/new" aria-label="Become a Host">
+          <i class="fa-solid fa-house" aria-hidden="true"></i>
           <span>Become a Host</span>
         </a>
         <a class="sarai-navbar-login-link" href="/user/login">Log in</a>
@@ -81,7 +81,10 @@
         <!-- Mobile hamburger toggle for guests -->
         <button class="sarai-navbar-mobile-toggle" type="button" aria-label="Open menu" aria-expanded="false"
           data-mobile-toggle>
-          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          <i class="fa-solid fa-bars sarai-navbar-profile-bars" aria-hidden="true"></i>
+          <span class="sarai-navbar-profile-avatar" aria-hidden="true">
+            <i class="fa-regular fa-circle-user"></i>
+          </span>
         </button>
       <% } %>
     </div>
