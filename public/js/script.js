@@ -635,6 +635,25 @@
       clearAllFilters()
     })
 
+    // Hydrate optional URL filter parameters when navigated from landing links
+    const urlParams = new URLSearchParams(window.location.search)
+    const initialCategory = urlParams.get('category') || ''
+    if (initialCategory && categorySelect) {
+      const hasOption = Array.from(categorySelect.options).some((opt) => opt.value === initialCategory)
+      if (hasOption) {
+        categorySelect.value = initialCategory
+        categoryButtons.forEach((btn) => {
+          const matches = btn.dataset.categoryFilter === initialCategory
+          btn.classList.toggle('is-active', matches)
+          btn.setAttribute('aria-selected', String(matches))
+        })
+      }
+    }
+    if (urlParams.get('filters') === 'open') {
+      const filterDetails = listingsPage.querySelector('.home-filter-details, .home-filter-card')
+      if (filterDetails) filterDetails.open = true
+    }
+
     // Initial state
     applyFilters()
   }

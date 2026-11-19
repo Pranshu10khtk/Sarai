@@ -1,3 +1,41 @@
+<% const landingActive = typeof isLandingPage !== "undefined" && isLandingPage; %>
+<% if (landingActive) { %>
+<footer class="sarai-landing-footer" role="contentinfo">
+  <div class="sarai-landing-footer-inner">
+    <div class="sarai-landing-footer-brand">
+      <a href="/" class="sarai-landing-footer-logo" aria-label="Sarai Home">
+        <span class="sarai-landing-footer-logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3.5 21L11.5 8L16.5 16L19.5 11.5L24.5 21H3.5Z" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M11.5 8L14 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="20.5" cy="7" r="2" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="sarai-landing-footer-name">SARAI</span>
+      </a>
+      <p class="sarai-landing-footer-desc">
+        Discover &bull; Stay &bull; Explore
+      </p>
+    </div>
+
+    <nav class="sarai-landing-footer-nav" aria-label="Footer navigation">
+      <a href="/listings" class="sarai-landing-footer-link">Explore Stays</a>
+      <a href="/listings/new" class="sarai-landing-footer-link">Become a Host</a>
+      <% if (typeof sessionUser !== 'undefined' && sessionUser) { %>
+        <a href="/user/dashboard" class="sarai-landing-footer-link">My Dashboard</a>
+      <% } else { %>
+        <a href="/user/login" class="sarai-landing-footer-link">Login</a>
+      <% } %>
+      <a href="/about" class="sarai-landing-footer-link">About Us</a>
+    </nav>
+  </div>
+
+  <div class="sarai-landing-footer-bottom">
+    <p class="sarai-landing-footer-copy">&copy; 2026 SARAI. All rights reserved.</p>
+  </div>
+</footer>
+<% } else { %>
 <footer class="sarai-site-footer" role="contentinfo">
   <div class="sarai-footer-main">
     <!-- Left: Brand + Mountain Icon + Tagline -->
@@ -56,3 +94,4 @@
     </svg>
   </div>
 </footer>
+<% } %>

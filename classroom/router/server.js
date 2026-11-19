@@ -252,7 +252,7 @@ classroomRouter.get("/flash/failure", (req, res) => {
 	res.redirect("/listings");
 });
 
-app.get("/", listingController.home);
+app.get("/", listingController.landing);
 app.get("/about", listingController.about);
 app.get("/about-us", (req, res) => res.redirect("/about"));
 app.use("/classroom", classroomRouter);

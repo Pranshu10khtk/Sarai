@@ -52,6 +52,14 @@ const index = async (req, res) => {
     res.render("listings/index.ejs", { allListing, listingCategories: LISTING_CATEGORIES, userWishlist, searchQuery });
 };
 
+const landing = (req, res) => {
+    res.render("landing.ejs", {
+        isLandingPage: true,
+        activeNav: "home",
+        pageTitle: "Sarai — Your Next Stay, Made Simple"
+    });
+};
+
 const home = async (req, res) => {
     const allListing = await Listing.find({})
         .populate("reviews")
@@ -154,6 +162,7 @@ const about = (req, res) => {
 };
 
 module.exports = {
+    landing,
     home,
     index,
     newForm,

@@ -1,0 +1,409 @@
+<% layout("layouts/boilerplate") %>
+
+<main class="sarai-landing">
+  <!-- Subtle ambient palm-shadow texture accents matching the warm editorial canvas -->
+  <div class="sarai-landing-palm sarai-landing-palm--left" aria-hidden="true">
+    <svg viewBox="0 0 360 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-20 10 C45 35, 115 65, 175 118 C115 92, 52 72, -20 62 Z" fill="currentColor" />
+      <path d="M-15 58 C65 68, 148 92, 224 148 C145 128, 65 112, -15 112 Z" fill="currentColor" />
+      <path d="M-10 108 C75 104, 168 122, 255 182 C164 160, 74 152, -10 162 Z" fill="currentColor" />
+      <path d="M-10 162 C68 152, 145 168, 218 228 C138 202, 65 198, -10 214 Z" fill="currentColor" />
+      <path d="M22 -12 C90 25, 150 68, 198 112 C136 72, 76 34, 22 -12 Z" fill="currentColor" />
+    </svg>
+  </div>
+  <div class="sarai-landing-palm sarai-landing-palm--right" aria-hidden="true">
+    <svg viewBox="0 0 360 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M380 10 C315 35, 245 65, 185 118 C245 92, 308 72, 380 62 Z" fill="currentColor" />
+      <path d="M375 58 C295 68, 212 92, 136 148 C215 128, 295 112, 375 112 Z" fill="currentColor" />
+      <path d="M370 108 C285 104, 192 122, 105 182 C196 160, 286 152, 370 162 Z" fill="currentColor" />
+      <path d="M370 162 C292 152, 215 168, 142 228 C222 202, 295 198, 370 214 Z" fill="currentColor" />
+    </svg>
+  </div>
+
+  <!-- Hero Section (strictly text-focused) -->
+  <section class="sarai-landing-hero" aria-labelledby="sarai-landing-hero-title">
+    <div class="sarai-landing-container">
+      <h1 id="sarai-landing-hero-title" class="sarai-landing-hero-title">
+        Your Next Stay, Made Simple.
+      </h1>
+      <p class="sarai-landing-hero-subtitle">
+        Discover comfortable stays, explore unique accommodations, and find your place away from home.
+      </p>
+      <div class="sarai-landing-hero-actions">
+        <a href="/listings" class="sarai-landing-btn sarai-landing-btn-primary">
+          Explore Stays
+        </a>
+        <a href="/listings/new" class="sarai-landing-btn sarai-landing-btn-secondary">
+          Become a Host
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search Section -->
+  <section class="sarai-landing-search-section" aria-label="Search accommodations">
+    <div class="sarai-landing-container">
+      <div class="sarai-landing-search-card">
+        <form
+          class="sarai-landing-search-form"
+          action="/listings"
+          method="GET"
+          role="search"
+          data-landing-search-form
+        >
+          <!-- Location (connects directly to GET /listings?q=...) -->
+          <div class="sarai-landing-field sarai-landing-field--location">
+            <label class="sarai-landing-field-label" for="sarai-landing-location">Location</label>
+            <div class="sarai-landing-field-control">
+              <span class="sarai-landing-field-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21s-6.5-5.35-6.5-11a6.5 6.5 0 1 1 13 0c0 5.65-6.5 11-6.5 11Z" />
+                  <circle cx="12" cy="10" r="2.25" />
+                </svg>
+              </span>
+              <input
+                id="sarai-landing-location"
+                class="sarai-landing-field-input"
+                type="search"
+                name="q"
+                placeholder="Search for a destination"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <!-- Dates (informational field — reservation dates are selected per listing) -->
+          <div class="sarai-landing-field sarai-landing-field--dates">
+            <span class="sarai-landing-field-label" id="sarai-landing-dates-label">Dates</span>
+            <button
+              type="button"
+              class="sarai-landing-field-trigger"
+              aria-labelledby="sarai-landing-dates-label sarai-landing-dates-value"
+              aria-expanded="false"
+              aria-controls="sarai-landing-search-note"
+              data-landing-info-trigger="dates"
+            >
+              <span class="sarai-landing-field-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3.5" y="4.5" width="17" height="16" rx="2.5" />
+                  <path d="M8 2.5v4M16 2.5v4M3.5 9.5h17" />
+                  <path d="M8.5 13.5h2M13.5 13.5h2M8.5 17h2" />
+                </svg>
+              </span>
+              <span id="sarai-landing-dates-value" class="sarai-landing-field-placeholder">Add your dates</span>
+            </button>
+          </div>
+
+          <!-- Travelers (informational field — guest count is selected when booking a stay) -->
+          <div class="sarai-landing-field sarai-landing-field--travelers">
+            <span class="sarai-landing-field-label" id="sarai-landing-travelers-label">Travelers</span>
+            <button
+              type="button"
+              class="sarai-landing-field-trigger"
+              aria-labelledby="sarai-landing-travelers-label sarai-landing-travelers-value"
+              aria-expanded="false"
+              aria-controls="sarai-landing-search-note"
+              data-landing-info-trigger="travelers"
+            >
+              <span class="sarai-landing-field-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3.5" y="4" width="17" height="16" rx="2.5" />
+                  <circle cx="12" cy="10" r="2.5" />
+                  <path d="M7.5 18a4.5 4.5 0 0 1 9 0" />
+                </svg>
+              </span>
+              <span id="sarai-landing-travelers-value">2 Adults, 1 Room</span>
+            </button>
+          </div>
+
+          <!-- Primary Search CTA -->
+          <div class="sarai-landing-search-submit-wrap">
+            <button type="submit" class="sarai-landing-search-btn">Search</button>
+          </div>
+        </form>
+
+        <!-- Honest capability note shown if user interacts with Dates or Travelers -->
+        <div
+          id="sarai-landing-search-note"
+          class="sarai-landing-search-note"
+          role="status"
+          hidden
+          data-landing-search-note
+        >
+          <span class="sarai-landing-search-note-text" data-landing-search-note-text>
+            Search filters stays by destination or stay name. You can choose check-in dates and guest count on any stay page when booking.
+          </span>
+          <button
+            type="button"
+            class="sarai-landing-search-note-close"
+            aria-label="Dismiss search note"
+            data-landing-note-close
+          >
+            &times;
+          </button>
+        </div>
+
+        <!-- Popular Searches + Advanced Search -->
+        <div class="sarai-landing-search-footer">
+          <div class="sarai-landing-popular">
+            <span class="sarai-landing-popular-label">Popular Searches</span>
+            <span class="sarai-landing-popular-dot" aria-hidden="true">&bull;</span>
+            <div class="sarai-landing-chips">
+              <a href="/listings?q=Goa" class="sarai-landing-chip">Goa</a>
+              <a href="/listings?q=Manali" class="sarai-landing-chip">Manali</a>
+              <a href="/listings?q=Jaipur" class="sarai-landing-chip">Jaipur</a>
+              <a href="/listings?q=Udaipur" class="sarai-landing-chip">Udaipur</a>
+            </div>
+          </div>
+
+          <a href="/listings?filters=open#listings-filters" class="sarai-landing-advanced-link">
+            Advanced Search
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Choose Your Stay Section -->
+  <section class="sarai-landing-categories" aria-labelledby="sarai-landing-categories-heading">
+    <div class="sarai-landing-container">
+      <div class="sarai-landing-section-header">
+        <h2 id="sarai-landing-categories-heading" class="sarai-landing-section-title">Choose Your Stay</h2>
+        <span class="sarai-landing-section-rule" aria-hidden="true"></span>
+      </div>
+
+      <div class="sarai-landing-category-grid">
+        <!-- Card 1: Artistic Homes (Soft Yellow) -->
+        <a
+          href="/listings"
+          class="sarai-landing-category-card sarai-landing-category-card--yellow"
+          aria-label="Explore Artistic Homes on SARAI"
+        >
+          <div class="sarai-landing-category-head">
+            <h3 class="sarai-landing-category-title">
+              <span class="sarai-landing-category-highlight sarai-landing-category-highlight--yellow">
+                Artistic Homes
+              </span>
+            </h3>
+            <span class="sarai-landing-category-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
+              </svg>
+            </span>
+          </div>
+          <div class="sarai-landing-category-visual">
+            <div class="sarai-landing-pastel sarai-landing-pastel--yellow" aria-hidden="true">
+              <svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="148" cy="52" rx="112" ry="30" fill="#FEF29C" />
+                <ellipse cx="152" cy="126" rx="134" ry="52" fill="#FEF08A" />
+                <ellipse cx="110" cy="184" rx="95" ry="26" fill="#FEF5B4" />
+              </svg>
+            </div>
+            <img
+              src="/images/category-artistic-homes.png"
+              alt="Architectural residence with stacked minimalist cubes and glowing windows"
+              class="sarai-landing-category-img"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+        </a>
+
+        <!-- Card 2: Cozy Retreats (Light Lavender) -->
+        <a
+          href="/listings"
+          class="sarai-landing-category-card sarai-landing-category-card--lavender"
+          aria-label="Explore Cozy Retreats on SARAI"
+        >
+          <div class="sarai-landing-category-head">
+            <h3 class="sarai-landing-category-title">
+              <span class="sarai-landing-category-highlight sarai-landing-category-highlight--lavender">
+                Cozy Retreats
+              </span>
+            </h3>
+            <span class="sarai-landing-category-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
+              </svg>
+            </span>
+          </div>
+          <div class="sarai-landing-category-visual">
+            <div class="sarai-landing-pastel sarai-landing-pastel--lavender" aria-hidden="true">
+              <svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="56,36 270,36 292,208 24,208 42,130 28,118" fill="#E6DDFC" />
+              </svg>
+            </div>
+            <img
+              src="/images/category-cozy-retreats.png"
+              alt="Cozy timber shingle cabin cottage with warm windows and wooden chairs"
+              class="sarai-landing-category-img"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+        </a>
+
+        <!-- Card 3: Luxury Stays (Soft Mint Green) -->
+        <a
+          href="/listings"
+          class="sarai-landing-category-card sarai-landing-category-card--mint"
+          aria-label="Explore Luxury Stays on SARAI"
+        >
+          <div class="sarai-landing-category-head">
+            <h3 class="sarai-landing-category-title">
+              <span class="sarai-landing-category-highlight sarai-landing-category-highlight--mint">
+                Luxury Stays
+              </span>
+            </h3>
+            <span class="sarai-landing-category-arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
+              </svg>
+            </span>
+          </div>
+          <div class="sarai-landing-category-visual">
+            <div class="sarai-landing-pastel sarai-landing-pastel--mint" aria-hidden="true">
+              <svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="144" cy="118" rx="116" ry="88" fill="#BDF4D1" />
+                <circle cx="222" cy="150" r="64" fill="#CCF7DC" />
+              </svg>
+            </div>
+            <img
+              src="/images/category-luxury-stays.png"
+              alt="Modern luxury resort villa glowing warmly at dusk beside a pool"
+              class="sarai-landing-category-img sarai-landing-category-img--wide"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why SARAI? Compact Section -->
+  <section class="sarai-landing-why" aria-labelledby="sarai-landing-why-heading">
+    <div class="sarai-landing-container">
+      <div class="sarai-landing-section-header">
+        <h2 id="sarai-landing-why-heading" class="sarai-landing-section-title">Why SARAI?</h2>
+        <span class="sarai-landing-section-rule" aria-hidden="true"></span>
+      </div>
+
+      <div class="sarai-landing-why-grid">
+        <article class="sarai-landing-why-card">
+          <div class="sarai-landing-why-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+              <path d="M8.5 11.5 11 9l2.5 2.5" />
+            </svg>
+          </div>
+          <h3 class="sarai-landing-why-title">Easy Discovery</h3>
+          <p class="sarai-landing-why-desc">
+            Explore accommodations and find a stay that suits your preferences.
+          </p>
+        </article>
+
+        <article class="sarai-landing-why-card">
+          <div class="sarai-landing-why-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+              <path d="M8 3v4M16 3v4M3.5 9.5h17" />
+              <path d="m9 15 2 2 4-4" />
+            </svg>
+          </div>
+          <h3 class="sarai-landing-why-title">Simple Booking</h3>
+          <p class="sarai-landing-why-desc">
+            Enjoy a straightforward accommodation booking experience.
+          </p>
+        </article>
+
+        <article class="sarai-landing-why-card">
+          <div class="sarai-landing-why-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z" />
+              <path d="M9.5 20.5v-5.5a2.5 2.5 0 0 1 5 0v5.5" />
+            </svg>
+          </div>
+          <h3 class="sarai-landing-why-title">Host Opportunities</h3>
+          <p class="sarai-landing-why-desc">
+            Showcase your property and connect with travelers.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  (() => {
+    const form = document.querySelector('[data-landing-search-form]');
+    const locationInput = document.querySelector('#sarai-landing-location');
+    const infoTriggers = document.querySelectorAll('[data-landing-info-trigger]');
+    const noteBox = document.querySelector('[data-landing-search-note]');
+    const noteText = document.querySelector('[data-landing-search-note-text]');
+    const noteClose = document.querySelector('[data-landing-note-close]');
+
+    if (form && locationInput) {
+      form.addEventListener('submit', (event) => {
+        const query = locationInput.value.trim();
+        if (!query) {
+          event.preventDefault();
+          window.location.assign('/listings');
+        }
+      });
+    }
+
+    const messages = {
+      dates: 'Search filters SARAI stays by destination or stay name. You can pick check-in and check-out dates on each stay page when booking.',
+      travelers: 'Search filters SARAI stays by destination or stay name. Guest count is selected directly on each stay page when reserving.'
+    };
+
+    let activeTrigger = null;
+
+    const closeNote = () => {
+      if (!noteBox) return;
+      noteBox.hidden = true;
+      infoTriggers.forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
+      activeTrigger = null;
+    };
+
+    infoTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const kind = trigger.dataset.landingInfoTrigger;
+        if (!noteBox) return;
+
+        if (!noteBox.hidden && activeTrigger === trigger) {
+          closeNote();
+          return;
+        }
+
+        if (noteText && messages[kind]) {
+          noteText.textContent = messages[kind];
+        }
+
+        infoTriggers.forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
+        trigger.setAttribute('aria-expanded', 'true');
+        noteBox.hidden = false;
+        activeTrigger = trigger;
+      });
+    });
+
+    noteClose?.addEventListener('click', closeNote);
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && noteBox && !noteBox.hidden) {
+        closeNote();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!noteBox || noteBox.hidden) return;
+      if (!event.target.closest('.sarai-landing-search-card')) {
+        closeNote();
+      }
+    });
+  })();
+</script>
+
