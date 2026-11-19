@@ -182,7 +182,7 @@
                   </a>
 
                   <% if (!isPast) { %>
-                    <form method="POST" action="/listings/<%= booking.listing._id %>/bookings/<%= booking._id %>?_method=DELETE" class="trip-cancel-form" onsubmit="return confirm('Are you sure you want to cancel this booking? This will release your reserved dates.');">
+                    <form method="POST" action="/listings/<%= booking.listing._id %>/bookings/<%= booking._id %>?_method=DELETE" class="trip-cancel-form" data-booking-cancel-form>
                       <button type="submit" class="btn btn-outline-danger btn-sm">
                         <i class="fa-regular fa-trash-can"></i> Cancel
                       </button>
@@ -223,6 +223,21 @@
     </div>
   <% } %>
 </main>
+
+<dialog class="trip-cancel-dialog" data-booking-cancel-dialog aria-labelledby="trip-cancel-title" aria-describedby="trip-cancel-description">
+  <div class="trip-cancel-dialog-content">
+    <span class="trip-cancel-dialog-icon" aria-hidden="true">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </span>
+    <p class="trip-cancel-dialog-eyebrow">Reservation update</p>
+    <h2 id="trip-cancel-title">Cancel this booking?</h2>
+    <p id="trip-cancel-description">Your reserved dates will become available again. Are you sure you want to continue?</p>
+    <div class="trip-cancel-dialog-actions">
+      <button type="button" class="trip-cancel-dialog-keep" data-booking-cancel-dismiss>Keep booking</button>
+      <button type="button" class="trip-cancel-dialog-confirm" data-booking-cancel-confirm>Cancel booking</button>
+    </div>
+  </div>
+</dialog>
 
 <style>
 /* ==========================================================================
@@ -636,6 +651,105 @@
   margin: 0;
 }
 
+.trip-cancel-dialog {
+  width: min(440px, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #d5e4e1;
+  border-radius: 20px;
+  background: #fff;
+  color: #193e3a;
+  box-shadow: 0 24px 80px rgba(13, 44, 45, 0.24);
+}
+
+.trip-cancel-dialog::backdrop {
+  background: rgba(13, 44, 45, 0.58);
+  backdrop-filter: blur(3px);
+}
+
+.trip-cancel-dialog-content {
+  padding: 1.75rem;
+}
+
+.trip-cancel-dialog-icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 1rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff4e5;
+  color: #b54708;
+  font-size: 1.15rem;
+}
+
+.trip-cancel-dialog-eyebrow {
+  margin: 0 0 0.35rem;
+  color: #008f8c;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.trip-cancel-dialog h2 {
+  margin: 0;
+  color: #193e3a;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.trip-cancel-dialog-content > p:last-of-type {
+  margin: 0.7rem 0 1.5rem;
+  color: #6c7b78;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.trip-cancel-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.7rem;
+}
+
+.trip-cancel-dialog-actions button {
+  min-height: 42px;
+  padding: 0.6rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.trip-cancel-dialog-actions button:focus-visible {
+  outline: 3px solid rgba(0, 143, 140, 0.3);
+  outline-offset: 2px;
+}
+
+.trip-cancel-dialog-actions .trip-cancel-dialog-keep {
+  border-color: #d5e4e1;
+  background: #fff;
+  color: #193e3a;
+}
+
+.trip-cancel-dialog-keep:hover {
+  background: #f1fbfa;
+}
+
+.trip-cancel-dialog-confirm {
+  background: #b4232f;
+  color: #fff;
+}
+
+.trip-cancel-dialog-confirm:hover {
+  background: #921d27;
+  transform: translateY(-1px);
+}
+
 .trip-actions-group .btn {
   font-size: 0.85rem;
   font-weight: 600;
@@ -828,6 +942,20 @@
     width: 100%;
   }
 }
+
+@media (max-width: 480px) {
+  .trip-cancel-dialog-content {
+    padding: 1.35rem;
+  }
+
+  .trip-cancel-dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .trip-cancel-dialog-actions button {
+    width: 100%;
+  }
+}
 </style>
 
 <script>
@@ -865,6 +993,43 @@
     resetBtn.addEventListener('click', () => {
       const allTab = document.querySelector('[data-booking-filter="all"]');
       if (allTab) allTab.click();
+    });
+  }
+
+  const cancelDialog = document.querySelector('[data-booking-cancel-dialog]');
+  const cancelConfirm = document.querySelector('[data-booking-cancel-confirm]');
+  const cancelDismiss = document.querySelector('[data-booking-cancel-dismiss]');
+  let pendingCancelForm = null;
+
+  if (cancelDialog && cancelConfirm && cancelDismiss && typeof cancelDialog.showModal === 'function') {
+    document.querySelectorAll('[data-booking-cancel-form]').forEach((form) => {
+      form.addEventListener('submit', (event) => {
+        if (form.dataset.cancelConfirmed === 'true') {
+          delete form.dataset.cancelConfirmed;
+          return;
+        }
+
+        event.preventDefault();
+        pendingCancelForm = form;
+        cancelDialog.showModal();
+      });
+    });
+
+    cancelDismiss.addEventListener('click', () => cancelDialog.close());
+    cancelDialog.addEventListener('click', (event) => {
+      if (event.target === cancelDialog) cancelDialog.close();
+    });
+    cancelDialog.addEventListener('close', () => {
+      pendingCancelForm = null;
+    });
+    cancelConfirm.addEventListener('click', () => {
+      if (!pendingCancelForm) return;
+
+      const form = pendingCancelForm;
+      pendingCancelForm = null;
+      form.dataset.cancelConfirmed = 'true';
+      cancelDialog.close();
+      form.requestSubmit();
     });
   }
 </script>

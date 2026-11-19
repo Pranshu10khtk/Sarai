@@ -1712,113 +1712,55 @@ body>.container {
 }
 
 .signup-page {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(25rem, 0.95fr);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     min-height: calc(100vh - 5rem);
     margin: 0 -0.75rem;
-    overflow: hidden;
+    padding: 2rem 1rem;
     background: #f7fbfa;
 }
 
-.signup-visual {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    min-height: 42rem;
-    padding: clamp(2rem, 6vw, 5rem);
-    background: linear-gradient(180deg, rgba(16, 49, 46, 0.03), rgba(16, 49, 46, 0.76)),
-        url("https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1400&q=85") center / cover;
-    color: #fff;
-    isolation: isolate;
-    animation: signup-image-in 1s ease both;
-}
-
-.signup-visual::after {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(135deg, rgba(0, 143, 140, 0.2), transparent 45%);
-    content: "";
-}
-
-.signup-visual-content {
-    max-width: 31rem;
-    animation: signup-content-in 0.8s 0.2s ease both;
-}
-
-.signup-kicker,
 .signup-eyebrow {
-    color: #64cfc4;
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
 }
 
-.signup-kicker i {
-    margin-right: 0.35rem;
-}
-
-.signup-visual h1 {
-    max-width: 27rem;
-    margin: 1rem 0;
-    font-size: clamp(2.6rem, 5vw, 4.6rem);
-    font-weight: 500;
-    line-height: 1.04;
-}
-
-.signup-visual-content>p:not(.signup-kicker) {
-    max-width: 25rem;
-    color: rgba(255, 255, 255, 0.82);
-    line-height: 1.7;
-}
-
-.signup-travel-note {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-top: 2.25rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 999px;
-    background: rgba(20, 39, 37, 0.36);
-    font-size: 0.78rem;
-    backdrop-filter: blur(0.5rem);
-}
-
-.signup-travel-note i {
-    color: #64cfc4;
-}
-
 .signup-panel {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 3rem clamp(1.5rem, 6vw, 6rem);
-    background: #f7fbfa;
+    width: 100%;
 }
 
 .signup-form-wrap {
     display: flex;
     flex-direction: column;
-    width: min(100%, 26rem);
-    animation: signup-form-in 0.8s 0.15s ease both;
+    width: min(100%, 36rem);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid #d5e4e1;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 1rem 2.5rem rgba(25, 62, 58, 0.08);
 }
 
 .signup-eyebrow {
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.55rem;
     color: #008f8c;
 }
 
-.signup-form-wrap h2 {
+.signup-form-wrap h1 {
     margin-bottom: 0.65rem;
     color: #193e3a;
-    font-size: clamp(2rem, 4vw, 2.8rem);
-    font-weight: 500;
+    font-size: clamp(1.75rem, 4vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
 }
 
 .signup-intro {
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
     color: #6c7b78;
     font-size: 0.9rem;
     line-height: 1.7;
@@ -1827,6 +1769,7 @@ body>.container {
 .signup-options {
     order: 3;
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.7rem;
 }
 
@@ -1888,7 +1831,14 @@ body>.container {
 .signup-form {
     order: 1;
     display: grid;
-    gap: 1.1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.signup-field:nth-child(3),
+.signup-consent,
+.signup-submit {
+    grid-column: 1 / -1;
 }
 
 .signup-form:not(.is-visible) {
@@ -2008,111 +1958,53 @@ body>.container {
 }
 
 .login-page {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(25rem, 0.95fr);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     min-height: calc(100vh - 5rem);
     margin: 0 -0.75rem;
-    overflow: hidden;
+    padding: 2rem 1rem;
     background: #f7fbfa;
 }
 
-.login-visual {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    min-height: 42rem;
-    padding: clamp(2rem, 6vw, 5rem);
-    background: linear-gradient(180deg, rgba(16, 49, 46, 0.02), rgba(16, 49, 46, 0.78)),
-        url("https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=85") center / cover;
-    color: #fff;
-    isolation: isolate;
-    animation: login-image-in 1s ease both;
-}
-
-.login-visual::after {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(135deg, rgba(0, 143, 140, 0.18), transparent 45%);
-    content: "";
-}
-
-.login-visual-content {
-    max-width: 31rem;
-    animation: login-content-in 0.8s 0.2s ease both;
-}
-
-.login-kicker,
 .login-eyebrow {
-    color: #64cfc4;
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
 }
 
-.login-kicker i {
-    margin-right: 0.35rem;
-}
-
-.login-visual h1 {
-    max-width: 29rem;
-    margin: 1rem 0;
-    font-size: clamp(2.6rem, 5vw, 4.6rem);
-    font-weight: 500;
-    line-height: 1.04;
-}
-
-.login-visual-content>p:not(.login-kicker) {
-    max-width: 25rem;
-    color: rgba(255, 255, 255, 0.82);
-    line-height: 1.7;
-}
-
-.login-travel-note {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-top: 2.25rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 999px;
-    background: rgba(20, 39, 37, 0.36);
-    font-size: 0.78rem;
-    backdrop-filter: blur(0.5rem);
-}
-
-.login-travel-note i {
-    color: #64cfc4;
-}
-
 .login-panel {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 3rem clamp(1.5rem, 6vw, 6rem);
-    background: #f7fbfa;
+    width: 100%;
 }
 
 .login-form-wrap {
     width: min(100%, 26rem);
-    animation: login-form-in 0.8s 0.15s ease both;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid #d5e4e1;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 1rem 2.5rem rgba(25, 62, 58, 0.08);
 }
 
 .login-eyebrow {
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.55rem;
     color: #008f8c;
 }
 
-.login-form-wrap h2 {
+.login-form-wrap h1 {
     margin-bottom: 0.65rem;
     color: #193e3a;
-    font-size: clamp(2rem, 4vw, 2.8rem);
-    font-weight: 500;
+    font-size: clamp(1.75rem, 4vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
 }
 
 .login-intro {
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
     color: #6c7b78;
     font-size: 0.9rem;
     line-height: 1.7;
@@ -2128,23 +2020,10 @@ body>.container {
     gap: 0.45rem;
 }
 
-.login-field label,
-.login-label-row {
+.login-field label {
     color: #35504c;
     font-size: 0.78rem;
     font-weight: 600;
-}
-
-.login-label-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-}
-
-.login-help-link {
-    color: #008f8c;
-    font-size: 0.7rem;
-    text-decoration: none;
 }
 
 .login-field input {
@@ -2275,133 +2154,44 @@ body>.container {
     transform: translateY(-1px);
 }
 
-@keyframes login-image-in {
-    from {
-        opacity: 0;
-        transform: scale(1.03);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-@keyframes login-content-in {
-    from {
-        opacity: 0;
-        transform: translateY(1.5rem);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes login-form-in {
-    from {
-        opacity: 0;
-        transform: translateX(1.5rem);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
 @media (max-width: 767px) {
     .login-page {
-        display: block;
-        margin: 0 -0.75rem;
+        min-height: auto;
+        padding: 2rem 0.75rem;
     }
 
-    .login-visual {
-        min-height: 24rem;
-        padding: 2rem 1.5rem;
-    }
-
-    .login-visual h1 {
-        font-size: 2.65rem;
-    }
-
-    .login-panel {
-        padding: 3rem 1.5rem 4rem;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    .login-visual,
-    .login-visual-content,
     .login-form-wrap {
-        animation: none;
-    }
-}
-
-@keyframes signup-image-in {
-    from {
-        opacity: 0;
-        transform: scale(1.03);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-@keyframes signup-content-in {
-    from {
-        opacity: 0;
-        transform: translateY(1.5rem);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes signup-form-in {
-    from {
-        opacity: 0;
-        transform: translateX(1.5rem);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(0);
+        padding: 1.5rem;
     }
 }
 
 @media (max-width: 767px) {
     .signup-page {
-        display: block;
-        margin: 0 -0.75rem;
+        min-height: auto;
+        padding: 2rem 0.75rem;
     }
 
-    .signup-visual {
-        min-height: 24rem;
-        padding: 2rem 1.5rem;
+    .signup-form-wrap {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 575px) {
+    .signup-options,
+    .signup-form {
+        grid-template-columns: 1fr;
     }
 
-    .signup-visual h1 {
-        font-size: 2.65rem;
-    }
-
-    .signup-panel {
-        padding: 3rem 1.5rem 4rem;
+    .signup-field:nth-child(3),
+    .signup-consent,
+    .signup-submit {
+        grid-column: auto;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-    .signup-visual,
-    .signup-visual-content,
-    .signup-form-wrap {
-        animation: none;
+    .signup-form.is-visible {
+        transition: none;
     }
 }
 
@@ -4498,6 +4288,9 @@ body>.container {
 
 .sarai-navbar-brand-text {
     color: #f5f6f6;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
 }
 
 .sarai-navbar-nav {
@@ -4507,10 +4300,10 @@ body>.container {
 }
 
 .sarai-navbar-link {
-    padding: 0.45rem 0.8rem;
-    border-radius: 0.5rem;
+    padding: 0.45rem 0.72rem;
+    border-radius: 999px;
     color: rgba(255, 255, 255, 0.78);
-    font-size: 0.96rem;
+    font-size: 0.88rem;
     font-weight: 500;
     text-decoration: none;
     transition: color 0.18s ease, background-color 0.18s ease;
@@ -4584,11 +4377,11 @@ body>.container {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.55rem 0.75rem;
-    border-radius: 0.5rem;
+    padding: 0.45rem 0.72rem;
+    border-radius: 999px;
     color: rgba(255, 255, 255, 0.9);
-    font-size: 0.84rem;
-    font-weight: 600;
+    font-size: 0.88rem;
+    font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
     transition: color 0.18s ease, background-color 0.18s ease;
@@ -4601,11 +4394,11 @@ body>.container {
 }
 
 .sarai-navbar-login-link {
-    padding: 0.55rem 0.7rem;
-    border-radius: 0.5rem;
+    padding: 0.45rem 0.72rem;
+    border-radius: 999px;
     color: rgba(255, 255, 255, 0.9);
-    font-size: 0.84rem;
-    font-weight: 600;
+    font-size: 0.88rem;
+    font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
     transition: color 0.18s ease, background-color 0.18s ease;
@@ -4618,11 +4411,11 @@ body>.container {
 }
 
 .sarai-navbar-join-link {
-    padding: 0.7rem 1rem;
-    border-radius: 0.5rem;
+    padding: 0.5rem 1.05rem;
+    border-radius: 999px;
     background: #0a3b3d;
     color: #fff;
-    font-size: 0.83rem;
+    font-size: 0.85rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
@@ -4958,7 +4751,7 @@ body>.container {
     }
 
     .sarai-navbar-inner {
-        padding: 0.65rem 1rem;
+        padding: 0.85rem 1.1rem;
         width: 100%;
         max-width: 100%;
         box-sizing: border-box;
@@ -4969,20 +4762,20 @@ body>.container {
     }
 
     .sarai-navbar-brand {
-        font-size: 1.35rem;
-        gap: 0.45rem;
+        font-size: 2.15rem;
+        gap: 0.55rem;
     }
 
     .sarai-navbar-brand-icon {
-        width: 1.85rem;
-        height: 1.85rem;
+        width: 2.2rem;
+        height: 2.2rem;
     }
 
     .sarai-navbar-brand-text {
         display: inline-block;
-        font-size: 1.35rem;
-        font-weight: 700;
-        letter-spacing: -0.04em;
+        font-size: 1.08rem;
+        font-weight: 800;
+        letter-spacing: 0.03em;
         line-height: 1;
     }
 
@@ -4993,7 +4786,7 @@ body>.container {
     .sarai-navbar-right {
         display: flex;
         align-items: center;
-        gap: 0.85rem;
+        gap: 0.45rem;
     }
 
     .sarai-navbar-host-link {

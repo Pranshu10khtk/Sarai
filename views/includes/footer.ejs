@@ -19,14 +19,21 @@
       </p>
     </div>
 
-    <nav class="sarai-landing-footer-nav" aria-label="Footer navigation">
-      <a href="/listings" class="sarai-landing-footer-link">Explore Stays</a>
-      <a href="/listings/new" class="sarai-landing-footer-link">Become a Host</a>
-      <% if (typeof sessionUser !== 'undefined' && sessionUser) { %>
-        <a href="/user/dashboard" class="sarai-landing-footer-link">My Dashboard</a>
-      <% } else { %>
-        <a href="/user/login" class="sarai-landing-footer-link">Login</a>
-      <% } %>
+    <nav class="sarai-landing-footer-nav sarai-landing-footer-social-nav" aria-label="Footer and social links">
+      <div class="sarai-footer-social">
+        <a href="https://x.com/PRANSHU62133924" class="sarai-footer-social-btn" aria-label="X" target="_blank"
+          rel="noopener noreferrer">
+          <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
+        </a>
+        <a href="https://www.instagram.com/pranahu_khtk?fqnt=aW56NHJxbHY0dmN6" class="sarai-footer-social-btn"
+          aria-label="Instagram" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+        </a>
+        <a href="https://www.linkedin.com/in/pranshu-khatik-4118b53b2/" class="sarai-footer-social-btn"
+          aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
+        </a>
+      </div>
       <a href="/about" class="sarai-landing-footer-link">About Us</a>
     </nav>
   </div>
@@ -55,18 +62,20 @@
     </div>
 
     <!-- Right: Social Media Icons -->
-    <div class="sarai-footer-social" aria-label="Social media links">
-      <a href="https://www.instagram.com/" class="sarai-footer-social-btn" aria-label="Instagram" target="_blank"
-        rel="noopener noreferrer">
-        <i class="fa-brands fa-instagram" aria-hidden="true"></i>
-      </a>
-
-      <a href="https://x.com/" class="sarai-footer-social-btn" aria-label="X (formerly Twitter)" target="_blank"
+    <nav class="sarai-footer-social" aria-label="Social media links">
+      <a href="https://x.com/PRANSHU62133924" class="sarai-footer-social-btn" aria-label="X" target="_blank"
         rel="noopener noreferrer">
         <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
       </a>
-
-    </div>
+      <a href="https://www.instagram.com/pranahu_khtk?fqnt=aW56NHJxbHY0dmN6" class="sarai-footer-social-btn"
+        aria-label="Instagram" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+      </a>
+      <a href="https://www.linkedin.com/in/pranshu-khatik-4118b53b2/" class="sarai-footer-social-btn"
+        aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
+      </a>
+    </nav>
   </div>
 
   <!-- Divider -->
