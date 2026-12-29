@@ -1,0 +1,1333 @@
+/* ==========================================================================
+   SARAI Landing Page Styles (Strictly Scoped to .sarai-landing-body / .sarai-landing)
+   ========================================================================== */
+
+body.sarai-landing-body {
+    --sarai-landing-frame-bg: #f7fbfa;
+    --sarai-landing-cream: #f7fbfa;
+    --sarai-landing-cream-deep: #f1fbfa;
+    --sarai-landing-ink: #193e3a;
+    --sarai-landing-muted: #6c7b78;
+    --sarai-landing-subtle: #6c7b78;
+    --sarai-landing-border: #d5e4e1;
+    --sarai-landing-rule: #d5e4e1;
+    --sarai-landing-surface: #FFFFFF;
+    margin: 0;
+    padding: 0;
+    background: var(--sarai-landing-frame-bg);
+    color: var(--sarai-landing-ink);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.sarai-landing-viewport {
+    width: 100%;
+    padding: clamp(0.65rem, 1.8vw, 1.5rem);
+    box-sizing: border-box;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.sarai-landing-shell {
+    position: relative;
+    width: 100%;
+    max-width: 1240px;
+    background-color: var(--sarai-landing-cream);
+    background-image:
+        radial-gradient(circle at 14% 0%, rgba(233, 223, 203, 0.42) 0%, transparent 48%),
+        radial-gradient(circle at 88% 2%, rgba(229, 220, 202, 0.36) 0%, transparent 44%),
+        linear-gradient(180deg, #FCFBF7 0%, #F9F6EE 65%, #F8F4EA 100%);
+    border: 1px solid var(--sarai-landing-border);
+    border-radius: 26px;
+    box-shadow: 0 22px 60px rgba(24, 21, 16, 0.085);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.sarai-landing-flash-wrap {
+    position: relative;
+    z-index: 3;
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 clamp(1.25rem, 4vw, 3rem);
+    box-sizing: border-box;
+}
+
+.sarai-landing-flash-wrap .auth-flash {
+    margin-top: 0.75rem;
+}
+
+/* ==========================================================================
+   Minimal Cream Navbar Override (Scoped strictly to .sarai-landing-body)
+   ========================================================================== */
+
+body.sarai-landing-body .sarai-landing-navbar {
+    position: relative;
+    top: auto;
+    z-index: 20;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom: 1px solid rgba(17, 17, 17, 0.065);
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-inner {
+    max-width: 1120px;
+    padding: 1.05rem clamp(1.25rem, 4vw, 3rem);
+    gap: 1rem;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-brand {
+    color: var(--sarai-landing-ink);
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    gap: 0.55rem;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-brand-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--sarai-landing-ink);
+    border-radius: 6px;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-brand-text {
+    color: var(--sarai-landing-ink);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    font-size: 1.15rem;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-right {
+    gap: clamp(0.4rem, 1.3vw, 1.1rem);
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-landing-nav-link,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-host-link,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-login-link {
+    color: #262522;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.45rem 0.72rem;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-landing-nav-link:hover,
+body.sarai-landing-body .sarai-landing-navbar .sarai-landing-nav-link:focus-visible,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-host-link:hover,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-host-link:focus-visible,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-login-link:hover,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-login-link:focus-visible {
+    background: rgba(17, 17, 17, 0.055);
+    color: var(--sarai-landing-ink);
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-join-link {
+    background: var(--sarai-landing-ink);
+    color: var(--sarai-landing-cream);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.5rem 1.05rem;
+    border-radius: 999px;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-join-link:hover,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-join-link:focus-visible {
+    background: #2b2a27;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-landing-hamburger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--sarai-landing-ink);
+    cursor: pointer;
+    box-shadow: none;
+    flex: 0 0 auto;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-landing-hamburger svg {
+    width: 1.35rem;
+    height: 1.35rem;
+    display: block;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-landing-hamburger:hover,
+body.sarai-landing-body .sarai-landing-navbar .sarai-landing-hamburger:focus-visible {
+    background: rgba(17, 17, 17, 0.06);
+    border-color: transparent;
+    box-shadow: none;
+    outline: 2px solid var(--sarai-landing-ink);
+    outline-offset: 2px;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-profile-btn {
+    border-color: rgba(17, 17, 17, 0.16);
+    background: var(--sarai-landing-surface);
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-profile-btn:hover,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-profile-btn:focus-visible {
+    border-color: var(--sarai-landing-ink);
+    box-shadow: 0 4px 12px rgba(17, 17, 17, 0.08);
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-profile-bars {
+    color: #262522;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-profile-avatar {
+    background: #F1EDE3;
+    color: var(--sarai-landing-ink);
+}
+
+/* Mobile / Slide-out Drawer Cream Theme on Landing Page */
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-panel {
+    background: var(--sarai-landing-cream);
+}
+
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-link {
+    color: #262522;
+}
+
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-link:hover,
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-link:focus-visible {
+    background: rgba(17, 17, 17, 0.055);
+    color: var(--sarai-landing-ink);
+}
+
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-link:hover i,
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-link:focus-visible i {
+    color: var(--sarai-landing-ink);
+}
+
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-join {
+    background: var(--sarai-landing-ink);
+    color: #ffffff;
+}
+
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-join:hover,
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-join:focus-visible {
+    background: #2b2a27;
+    color: #ffffff;
+}
+
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-join i {
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   Main Container & Decorative Ambient Palm Shadows
+   ========================================================================== */
+
+.sarai-landing {
+    position: relative;
+    flex: 1 0 auto;
+    padding-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.sarai-landing-container {
+    position: relative;
+    z-index: 2;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 clamp(1.25rem, 4vw, 3rem);
+    box-sizing: border-box;
+}
+
+.sarai-landing-palm {
+    position: absolute;
+    top: -1rem;
+    width: clamp(190px, 24vw, 330px);
+    color: #8A7C64;
+    opacity: 0.055;
+    filter: blur(2.5px);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.sarai-landing-palm svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.sarai-landing-palm--left {
+    left: -1.5rem;
+}
+
+.sarai-landing-palm--right {
+    right: -1.5rem;
+}
+
+/* ==========================================================================
+   Hero Section (Text-Focused)
+   ========================================================================== */
+
+.sarai-landing-hero {
+    padding: clamp(2.4rem, 5.5vw, 4.25rem) 0 clamp(1.75rem, 3.2vw, 2.5rem);
+    text-align: center;
+}
+
+.sarai-landing-hero-title {
+    margin: 0 auto;
+    max-width: 720px;
+    color: var(--sarai-landing-ink);
+    font-size: clamp(2.15rem, 4.4vw, 3.35rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.12;
+}
+
+.sarai-landing-hero-subtitle {
+    margin: 0.9rem auto 0;
+    max-width: 560px;
+    color: var(--sarai-landing-muted);
+    font-size: clamp(0.95rem, 1.35vw, 1.08rem);
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+.sarai-landing-hero-actions {
+    margin-top: 1.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.sarai-landing-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.72rem 1.45rem;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+    transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    min-height: 44px;
+    box-sizing: border-box;
+}
+
+.sarai-landing-btn:focus-visible {
+    outline: 2px solid var(--sarai-landing-ink);
+    outline-offset: 3px;
+}
+
+.sarai-landing-btn-primary {
+    background: var(--sarai-landing-ink);
+    color: #FFFFFF;
+    border: 1px solid var(--sarai-landing-ink);
+    box-shadow: 0 6px 18px rgba(17, 17, 17, 0.12);
+}
+
+.sarai-landing-btn-primary:hover {
+    background: #272623;
+    border-color: #272623;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+.sarai-landing-btn-secondary {
+    background: var(--sarai-landing-surface);
+    color: var(--sarai-landing-ink);
+    border: 1px solid #D3CDC0;
+}
+
+.sarai-landing-btn-secondary:hover {
+    background: #F4EFE4;
+    border-color: #B4AD9E;
+    color: var(--sarai-landing-ink);
+    transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Horizontal White Search Panel
+   ========================================================================== */
+
+.sarai-landing-search-section {
+    padding: 0 0 clamp(2.5rem, 4.5vw, 3.6rem);
+}
+
+.sarai-landing-search-card {
+    background: var(--sarai-landing-surface);
+    border: 1px solid rgba(17, 17, 17, 0.065);
+    border-radius: 16px;
+    box-shadow: 0 14px 36px rgba(24, 21, 15, 0.065);
+    padding: 1.4rem 1.75rem 1.2rem;
+}
+
+.sarai-landing-search-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr) minmax(0, 0.95fr) auto;
+    gap: 1.5rem;
+    align-items: end;
+}
+
+.sarai-landing-field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sarai-landing-field-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--sarai-landing-subtle);
+    margin-bottom: 0.45rem;
+    letter-spacing: 0.01em;
+}
+
+.sarai-landing-field-control,
+.sarai-landing-field-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    padding: 0 0 0.55rem;
+    border: 0;
+    border-bottom: 1.5px solid #D8D4CA;
+    background: transparent;
+    color: var(--sarai-landing-ink);
+    font-size: 0.92rem;
+    font-weight: 500;
+    font-family: inherit;
+    text-align: left;
+    transition: border-color 0.18s ease;
+    box-sizing: border-box;
+    min-height: 36px;
+}
+
+.sarai-landing-field-control:focus-within,
+.sarai-landing-field-trigger:hover,
+.sarai-landing-field-trigger:focus-visible {
+    border-bottom-color: var(--sarai-landing-ink);
+    outline: none;
+}
+
+.sarai-landing-field-trigger {
+    cursor: pointer;
+}
+
+.sarai-landing-field-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    color: #2B2A26;
+    flex: 0 0 18px;
+}
+
+.sarai-landing-field-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.sarai-landing-field-input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--sarai-landing-ink);
+    font: 500 0.92rem/1.35 "Plus Jakarta Sans", sans-serif;
+    padding: 0;
+}
+
+.sarai-landing-field-input::placeholder {
+    color: #2A2926;
+    opacity: 0.82;
+}
+
+.sarai-landing-field-placeholder {
+    color: #2A2926;
+    opacity: 0.85;
+}
+
+.sarai-landing-search-submit-wrap {
+    display: flex;
+    align-items: flex-end;
+}
+
+.sarai-landing-search-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 148px;
+    height: 48px;
+    padding: 0 1.65rem;
+    border: 0;
+    border-radius: 11px;
+    background: var(--sarai-landing-ink);
+    color: #FFFFFF;
+    font-size: 0.94rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.sarai-landing-search-btn:hover {
+    background: #272623;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(17, 17, 17, 0.14);
+}
+
+.sarai-landing-search-btn:focus-visible {
+    outline: 2px solid var(--sarai-landing-ink);
+    outline-offset: 3px;
+}
+
+/* Honest inline helper note when clicking non-filtering Dates/Travelers fields */
+.sarai-landing-search-note {
+    margin-top: 0.85rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: 10px;
+    background: #F7F4EC;
+    border: 1px solid #E5DFD0;
+    color: #42403A;
+    font-size: 0.78rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.sarai-landing-search-note[hidden] {
+    display: none;
+}
+
+.sarai-landing-search-note-close {
+    border: 0;
+    background: transparent;
+    color: #42403A;
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 0.2rem;
+}
+
+/* Bottom row inside Search Panel */
+.sarai-landing-search-footer {
+    margin-top: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.sarai-landing-popular {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+}
+
+.sarai-landing-popular-label {
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--sarai-landing-subtle);
+}
+
+.sarai-landing-popular-dot {
+    color: #A5A095;
+    font-size: 0.76rem;
+}
+
+.sarai-landing-chips {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.sarai-landing-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.26rem 0.78rem;
+    border: 1px solid #B7B2A7;
+    border-radius: 999px;
+    background: transparent;
+    color: #36342F;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.sarai-landing-chip:hover,
+.sarai-landing-chip:focus-visible {
+    border-color: var(--sarai-landing-ink);
+    background: #F6F3EB;
+    color: var(--sarai-landing-ink);
+    outline: none;
+}
+
+.sarai-landing-advanced-link {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #3B3934;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: #9A958A;
+    white-space: nowrap;
+    transition: color 0.16s ease, text-decoration-color 0.16s ease;
+}
+
+.sarai-landing-advanced-link:hover,
+.sarai-landing-advanced-link:focus-visible {
+    color: var(--sarai-landing-ink);
+    text-decoration-color: var(--sarai-landing-ink);
+}
+
+/* ==========================================================================
+   Shared Editorial Section Header (Title + Hairline Rule)
+   ========================================================================== */
+
+.sarai-landing-section-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.sarai-landing-section-title {
+    margin: 0;
+    color: var(--sarai-landing-ink);
+    font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+}
+
+.sarai-landing-section-rule {
+    flex: 1 1 auto;
+    height: 1px;
+    background: var(--sarai-landing-rule);
+    display: block;
+}
+
+/* ==========================================================================
+   "Choose Your Stay" Category Cards
+   ========================================================================== */
+
+.sarai-landing-categories {
+    padding: 0 0 clamp(2.75rem, 5vw, 4rem);
+}
+
+.sarai-landing-category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.6vw, 2.25rem);
+    align-items: end;
+}
+
+.sarai-landing-category-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-decoration: none;
+    color: var(--sarai-landing-ink);
+    min-width: 0;
+    transition: transform 0.2s ease;
+}
+
+.sarai-landing-category-card:focus-visible {
+    outline: 2px solid var(--sarai-landing-ink);
+    outline-offset: 6px;
+    border-radius: 12px;
+}
+
+.sarai-landing-category-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    margin-bottom: 1.15rem;
+}
+
+.sarai-landing-category-title {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--sarai-landing-ink);
+}
+
+.sarai-landing-category-highlight {
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+    padding: 0 0.2rem;
+}
+
+.sarai-landing-category-highlight::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: -1.9rem;
+    bottom: 0.08rem;
+    height: 0.45em;
+    border-radius: 4px;
+    z-index: -1;
+    transition: height 0.18s ease, opacity 0.18s ease;
+}
+
+.sarai-landing-category-highlight--yellow::after {
+    background: rgba(254, 240, 138, 0.72);
+}
+
+.sarai-landing-category-highlight--lavender::after {
+    background: rgba(226, 214, 252, 0.85);
+}
+
+.sarai-landing-category-highlight--mint::after {
+    background: rgba(187, 247, 208, 0.78);
+}
+
+.sarai-landing-category-arrow {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    border: 1px solid #383631;
+    border-radius: 4px;
+    color: var(--sarai-landing-ink);
+    flex: 0 0 21px;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.sarai-landing-category-arrow svg {
+    width: 12px;
+    height: 12px;
+    transition: transform 0.18s ease;
+}
+
+.sarai-landing-category-card:hover .sarai-landing-category-arrow {
+    background: var(--sarai-landing-ink);
+    border-color: var(--sarai-landing-ink);
+    color: #FFFFFF;
+}
+
+.sarai-landing-category-card:hover .sarai-landing-category-arrow svg {
+    transform: translateX(2px);
+}
+
+/* Media stage: pastel shape strictly behind architectural cutout */
+.sarai-landing-category-visual {
+    position: relative;
+    width: 100%;
+    height: 215px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.sarai-landing-pastel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 1;
+    pointer-events: none;
+    transition: transform 0.25s ease;
+}
+
+.sarai-landing-pastel svg {
+    width: 100%;
+    height: 100%;
+    max-width: 310px;
+    display: block;
+}
+
+.sarai-landing-category-img {
+    position: relative;
+    z-index: 2;
+    width: auto;
+    max-width: 88%;
+    max-height: 192px;
+    object-fit: contain;
+    object-position: bottom center;
+    display: block;
+    transition: transform 0.25s ease;
+}
+
+.sarai-landing-category-img--wide {
+    max-width: 98%;
+    max-height: 180px;
+}
+
+.sarai-landing-category-card:hover .sarai-landing-category-img {
+    transform: translateY(-4px) scale(1.02);
+}
+
+.sarai-landing-category-card:hover .sarai-landing-pastel {
+    transform: scale(1.03);
+}
+
+/* ==========================================================================
+   Compact "Why SARAI?" Feature Section
+   ========================================================================== */
+
+.sarai-landing-why {
+    padding: 0 0 clamp(2rem, 4vw, 3rem);
+}
+
+.sarai-landing-why-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.sarai-landing-why-card {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(17, 17, 17, 0.07);
+    border-radius: 14px;
+    padding: 1.35rem 1.4rem;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.sarai-landing-why-card:hover {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(17, 17, 17, 0.14);
+}
+
+.sarai-landing-why-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid #DFD9CA;
+    background: #FAF7EF;
+    color: var(--sarai-landing-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.9rem;
+}
+
+.sarai-landing-why-icon svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.sarai-landing-why-title {
+    margin: 0 0 0.4rem;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--sarai-landing-ink);
+    letter-spacing: -0.015em;
+}
+
+.sarai-landing-why-desc {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--sarai-landing-muted);
+}
+
+/* ==========================================================================
+   Minimal Cream Landing Footer (Inside .sarai-landing-shell)
+   ========================================================================== */
+
+.sarai-landing-footer {
+    border-top: 1px solid rgba(17, 17, 17, 0.08);
+    padding: clamp(1.75rem, 3.5vw, 2.35rem) clamp(1.25rem, 4vw, 3rem) 1.5rem;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.sarai-landing-footer-inner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.75rem;
+    flex-wrap: wrap;
+}
+
+.sarai-landing-footer-brand {
+    max-width: 360px;
+}
+
+.sarai-landing-footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--sarai-landing-ink);
+    text-decoration: none;
+    margin-bottom: 0.5rem;
+}
+
+.sarai-landing-footer-logo-icon {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    color: var(--sarai-landing-ink);
+}
+
+.sarai-landing-footer-logo-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.sarai-landing-footer-name {
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+}
+
+.sarai-landing-footer-desc {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--sarai-landing-muted);
+}
+
+.sarai-landing-footer-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    flex-wrap: wrap;
+    padding-top: 0.2rem;
+}
+
+.sarai-landing-footer-social-nav {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.65rem;
+}
+
+.sarai-landing-footer-link {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #2B2A26;
+    text-decoration: none;
+    transition: color 0.16s ease;
+}
+
+.sarai-landing-footer-link:hover,
+.sarai-landing-footer-link:focus-visible {
+    color: var(--sarai-landing-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.sarai-landing-footer-bottom {
+    margin-top: 1.35rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(17, 17, 17, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sarai-landing-footer-copy {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--sarai-landing-subtle);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (Tablet & Mobile)
+   ========================================================================== */
+
+@media (max-width: 960px) {
+    .sarai-landing-search-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.15rem 1.25rem;
+    }
+
+    .sarai-landing-search-btn {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .sarai-landing-category-visual {
+        height: 185px;
+    }
+
+    .sarai-landing-category-img {
+        max-height: 162px;
+    }
+
+    .sarai-landing-category-img--wide {
+        max-height: 150px;
+    }
+}
+
+@media (max-width: 768px) {
+    body.sarai-landing-body {
+        background-color: var(--sarai-landing-frame-bg);
+    }
+
+    .sarai-landing-viewport {
+        padding: 0.5rem;
+    }
+
+    .sarai-landing-shell {
+        border-radius: 20px;
+    }
+
+    /* Hide inline text links below 768px cleanly — mobile hamburger/profile handles nav */
+    body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-inner {
+        padding: 0.85rem 1.1rem;
+    }
+
+    body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-brand-text {
+        font-size: 1.08rem;
+    }
+
+    body.sarai-landing-body .sarai-landing-navbar .sarai-landing-nav-link,
+    body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-host-link,
+    body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-login-link,
+    body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-join-link {
+        display: none;
+    }
+
+    .sarai-landing-search-card {
+        padding: 1.15rem 1rem 1rem;
+    }
+
+    .sarai-landing-search-form {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .sarai-landing-search-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .sarai-landing-category-grid,
+    .sarai-landing-why-grid {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+    }
+
+    .sarai-landing-category-visual {
+        height: 205px;
+    }
+
+    .sarai-landing-category-img {
+        max-height: 180px;
+    }
+
+    .sarai-landing-category-img--wide {
+        max-height: 168px;
+    }
+
+    .sarai-landing-why-grid {
+        gap: 0.9rem;
+    }
+
+    .sarai-landing-footer-inner {
+        flex-direction: column;
+        gap: 1.15rem;
+    }
+
+    .sarai-landing-footer-social-nav {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .sarai-landing-hero-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .sarai-landing-btn {
+        width: 100%;
+    }
+
+    .sarai-landing-section-header {
+        gap: 0.9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sarai-landing-btn,
+    .sarai-landing-search-btn,
+    .sarai-landing-chip,
+    .sarai-landing-category-card,
+    .sarai-landing-category-arrow svg,
+    .sarai-landing-category-img,
+    .sarai-landing-pastel {
+        transition: none;
+    }
+}
+
+/* Keep the landing page's distinct content while sharing the main site's visual language. */
+body.sarai-landing-body {
+    background: var(--sarai-page);
+    color: var(--sarai-ink);
+}
+
+.sarai-landing-viewport {
+    padding: 0;
+}
+
+.sarai-landing-shell {
+    max-width: none;
+    background: var(--sarai-page);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+}
+
+body.sarai-landing-body .sarai-landing-navbar {
+    position: sticky;
+    top: 0;
+    background: #0d2c2d;
+    border-bottom: 0;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-inner {
+    max-width: 100%;
+    padding: 0.75rem 1.25rem;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-brand,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-brand-icon,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-brand-text {
+    color: #f7f9f9;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-brand {
+    font-size: 2.15rem;
+    font-weight: 700;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-brand-icon {
+    width: 2.2rem;
+    height: 2.2rem;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-right {
+    gap: 0.45rem;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-landing-nav-link,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-host-link,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-login-link {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-landing-nav-link:hover,
+body.sarai-landing-body .sarai-landing-navbar .sarai-landing-nav-link:focus-visible,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-host-link:hover,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-host-link:focus-visible,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-login-link:hover,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-login-link:focus-visible {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-join-link,
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-join {
+    background: #0a3b3d;
+    color: #fff;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-join-link:hover,
+body.sarai-landing-body .sarai-landing-navbar .sarai-navbar-join-link:focus-visible {
+    background: #0d4748;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-landing-hamburger {
+    color: #fff;
+}
+
+body.sarai-landing-body .sarai-landing-navbar .sarai-landing-hamburger:hover,
+body.sarai-landing-body .sarai-landing-navbar .sarai-landing-hamburger:focus-visible {
+    background: rgba(255, 255, 255, 0.08);
+    outline-color: #fff;
+}
+
+.sarai-landing-container {
+    max-width: 1320px;
+    padding-right: clamp(1rem, 2vw, 1.5rem);
+    padding-left: clamp(1rem, 2vw, 1.5rem);
+}
+
+.sarai-landing-palm {
+    color: var(--sarai-teal);
+    opacity: 0.025;
+}
+
+.sarai-landing-palm--right {
+    right: 0;
+}
+
+.sarai-landing-hero-title,
+.sarai-landing-section-title,
+.sarai-landing-category-title,
+.sarai-landing-why-title {
+    color: var(--sarai-ink);
+}
+
+.sarai-landing-btn-primary,
+.sarai-landing-search-btn {
+    background: #0a3b3d;
+    border-color: #0a3b3d;
+}
+
+.sarai-landing-btn-primary:hover,
+.sarai-landing-search-btn:hover {
+    background: #0d4748;
+    border-color: #0d4748;
+}
+
+.sarai-landing-btn:focus-visible,
+.sarai-landing-search-btn:focus-visible {
+    outline-color: var(--sarai-teal);
+}
+
+.sarai-landing-btn-secondary,
+.sarai-landing-search-card,
+.sarai-landing-why-card {
+    border-color: var(--sarai-line);
+}
+
+.sarai-landing-search-card {
+    box-shadow: 0 10px 30px rgba(25, 62, 58, 0.06);
+}
+
+.sarai-landing-field-control,
+.sarai-landing-field-trigger {
+    border-bottom-color: var(--sarai-line);
+    color: var(--sarai-ink);
+}
+
+.sarai-landing-field-control:focus-within,
+.sarai-landing-field-trigger:hover,
+.sarai-landing-field-trigger:focus-visible {
+    border-bottom-color: var(--sarai-teal);
+}
+
+.sarai-landing-field-icon,
+.sarai-landing-field-input::placeholder,
+.sarai-landing-field-placeholder {
+    color: var(--sarai-muted);
+}
+
+.sarai-landing-search-note,
+.sarai-landing-why-icon {
+    background: var(--sarai-teal-soft);
+    border-color: var(--sarai-line);
+    color: var(--sarai-ink);
+}
+
+.sarai-landing-chip {
+    border-color: var(--sarai-line);
+    color: var(--sarai-ink);
+}
+
+.sarai-landing-chip:hover,
+.sarai-landing-chip:focus-visible {
+    border-color: var(--sarai-teal);
+    background: var(--sarai-teal-soft);
+    color: var(--sarai-ink);
+}
+
+.sarai-landing-category-card {
+    padding: 1rem;
+    border: 1px solid var(--sarai-line);
+    border-radius: 16px;
+    background: var(--sarai-surface);
+    box-shadow: 0 4px 14px rgba(25, 62, 58, 0.045);
+}
+
+.sarai-landing-category-visual {
+    border-radius: 12px;
+    background: var(--sarai-teal-soft);
+}
+
+.sarai-landing-category-arrow {
+    border-color: var(--sarai-teal);
+    color: var(--sarai-teal);
+}
+
+.sarai-landing-category-card:hover .sarai-landing-category-arrow {
+    background: var(--sarai-teal);
+    border-color: var(--sarai-teal);
+}
+
+.sarai-landing-why-card {
+    background: var(--sarai-surface);
+    border-radius: 16px;
+}
+
+.sarai-landing-why-card:hover {
+    border-color: var(--sarai-teal);
+}
+
+.sarai-landing-footer {
+    max-width: 1320px;
+    border-top-color: var(--sarai-line);
+}
+
+.sarai-landing-footer-logo,
+.sarai-landing-footer-logo-icon,
+.sarai-landing-footer-link {
+    color: var(--sarai-ink);
+}
+
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-panel {
+    background: var(--sarai-surface);
+}
+
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-link {
+    color: var(--sarai-ink);
+}
+
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-link:hover,
+body.sarai-landing-body .sarai-landing-mobile-menu .sarai-mobile-menu-link:focus-visible {
+    background: var(--sarai-teal-soft);
+    color: var(--sarai-teal);
+}
+
+@media (max-width: 768px) {
+    .sarai-landing-viewport {
+        padding: 0;
+    }
+
+    .sarai-landing-shell {
+        border-radius: 0;
+    }
+}

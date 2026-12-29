@@ -124,6 +124,9 @@ const validateBooking = (req, res, next) => {
 };
 
 module.exports = {
+    listingSchema,
+    reviewSchema,
+    bookingSchema,
     validateListing,
     validateReview,
     validateBooking,
