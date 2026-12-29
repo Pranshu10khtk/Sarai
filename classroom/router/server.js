@@ -22,6 +22,8 @@ try {
 	// Fall back to default system DNS
 }
 const path = require("path");
+const fs = require("fs");
+const mongooseLib = require("mongoose");
 const cookieParser = require("cookie-parser");
 const session = require("express-session");
 const connectMongo = require("connect-mongo");
@@ -37,6 +39,8 @@ const bookingRoutes = require("../../routes/booking.js");
 const wishlistRoutes = require("../../routes/wishlist.js");
 const escapeMongoCredentialAtSigns = require("../../utils/escapeMongoUri.js");
 const dashboardRoutes = require("../../routes/dashboard.js");
+const apiRoutes = require("../../routes/api.js");
+const Listing = require("../../models/Listing.js");
 
 const app = express();
 const isProduction = process.env.NODE_ENV === "production";
@@ -252,9 +256,116 @@ classroomRouter.get("/flash/failure", (req, res) => {
 	res.redirect("/listings");
 });
 
+const clientDistPath = path.join(ROOT, "client", "dist");
+const clientIndexHtml = path.join(clientDistPath, "index.html");
+const shouldServeReact = () => fs.existsSync(clientIndexHtml) && process.env.SERVE_REACT !== "false";
+
+const escapeHtml = (value = "") => String(value)
+	.replace(/&/g, "&amp;")
+	.replace(/</g, "&lt;")
+	.replace(/>/g, "&gt;")
+	.replace(/"/g, "&quot;")
+	.replace(/'/g, "&#39;");
+
+const sendReactApp = (res, { statusCode = 200, title = null, description = null } = {}) => {
+	if (!title && !description) {
+		return res.status(statusCode).sendFile(clientIndexHtml);
+	}
+	let html = fs.readFileSync(clientIndexHtml, "utf8");
+	if (title) {
+		html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(title)}</title>`);
+	}
+	if (description) {
+		const metaTag = `<meta name="description" content="${escapeHtml(description)}" />`;
+		html = html.replace(/<\/head>/i, `  ${metaTag}\n</head>`);
+	}
+	return res.status(statusCode).type("html").send(html);
+};
+
+// Always register JSON API routes BEFORE static assets and SPA fallback
+app.use("/api", apiRoutes);
+
+// Serve Vite React production assets when built (does not intercept `/` or EJS routes when disabled)
+if (fs.existsSync(clientDistPath)) {
+	app.use(express.static(clientDistPath, { index: false }));
+}
+
+// React SPA route handlers (registered only when build exists and SERVE_REACT !== "false")
+// Keeps legacy POST/PUT/DELETE endpoints, auth guards, HTTP status codes, and SERVE_REACT=false rollback intact.
+const spaRequireAuth = (req, res, next) => {
+	if (!shouldServeReact()) return next();
+	if (req.isAuthenticated()) return sendReactApp(res);
+	req.session.returnTo = req.originalUrl;
+	req.flash("error", "You must be logged in to continue.");
+	return res.redirect("/user/login");
+};
+
+const spaPublicRoutes = ["/", "/about", "/listings", "/user/login", "/user/signup"];
+spaPublicRoutes.forEach((routePath) => {
+	app.get(routePath, (req, res, next) => {
+		if (!shouldServeReact()) return next();
+		return sendReactApp(res);
+	});
+});
+
+app.get("/about-us", (req, res) => res.redirect("/about"));
+app.get("/user/wishlist", (req, res, next) => {
+	if (!shouldServeReact()) return next();
+	if (!req.isAuthenticated()) {
+		req.session.returnTo = req.originalUrl;
+		return res.redirect("/user/login");
+	}
+	return res.redirect("/wishlist");
+});
+
+["/listings/new", "/user/bookings", "/user/dashboard", "/wishlist"].forEach((routePath) => {
+	app.get(routePath, spaRequireAuth);
+});
+
+app.get("/listings/:id/edit", async (req, res, next) => {
+	if (!shouldServeReact()) return next();
+	if (!req.isAuthenticated()) {
+		req.session.returnTo = req.originalUrl;
+		return res.redirect("/user/login");
+	}
+	if (!mongooseLib.isValidObjectId(req.params.id)) {
+		return sendReactApp(res, { statusCode: 404, title: "Sarai — Listing Not Found" });
+	}
+	try {
+		const foundListing = await Listing.findById(req.params.id).select("owner").lean();
+		if (!foundListing) {
+			return sendReactApp(res, { statusCode: 404, title: "Sarai — Listing Not Found" });
+		}
+		if (!foundListing.owner || !foundListing.owner.equals(req.user._id)) {
+			return res.redirect(`/listings/${foundListing._id}`);
+		}
+		return sendReactApp(res);
+	} catch (err) {
+		return next(err);
+	}
+});
+
+app.get("/listings/:id", async (req, res, next) => {
+	if (!shouldServeReact()) return next();
+	if (!mongooseLib.isValidObjectId(req.params.id)) {
+		return sendReactApp(res, { statusCode: 404, title: "Sarai — Listing Not Found" });
+	}
+	try {
+		const foundListing = await Listing.findById(req.params.id).select("title description location country").lean();
+		if (!foundListing) {
+			return sendReactApp(res, { statusCode: 404, title: "Sarai — Listing Not Found" });
+		}
+		const locationPart = [foundListing.location, foundListing.country].filter(Boolean).join(", ");
+		const title = `Sarai — ${foundListing.title}`;
+		const description = foundListing.description || (locationPart ? `Stay in ${locationPart} on Sarai.` : "Discover this stay on Sarai.");
+		return sendReactApp(res, { title, description });
+	} catch (err) {
+		return next(err);
+	}
+});
+
 app.get("/", listingController.landing);
 app.get("/about", listingController.about);
-app.get("/about-us", (req, res) => res.redirect("/about"));
 app.use("/classroom", classroomRouter);
 app.use("/user", userRoutes);
 app.use("/user", dashboardRoutes);
@@ -281,6 +392,9 @@ app.use((err, req, res, next) => {
 	res.locals.sessionUser = res.locals.sessionUser || (req.user || null);
 	res.locals.success = res.locals.success || [];
 	res.locals.error = res.locals.error || [];
+	if (shouldServeReact() && req.method === "GET" && !req.path.startsWith("/api")) {
+		return sendReactApp(res, { statusCode, title: `Sarai — Error ${statusCode}` });
+	}
 	res.status(statusCode).render("errors/404", { statusCode, message });
 });
 

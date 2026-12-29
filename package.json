@@ -9,6 +9,9 @@
   "scripts": {
     "start": "node --no-deprecation classroom/router/server.js",
     "dev": "node --watch classroom/router/server.js",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "render-build": "npm install && npm --prefix client install --include=dev && npm run build",
     "test": "node --test"
   },
   "keywords": [],
